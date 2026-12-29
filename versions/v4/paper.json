@@ -1,0 +1,186 @@
+{
+  "files": {
+    "pdf": {
+      "bytes": 4725160,
+      "matches_public": true,
+      "path": "paper.pdf",
+      "public_sha256": "acb9027dbc7b696e8407fe50b5a94c2cd2e082ddadfe89403d792b7e57be4ebf",
+      "sha256": "acb9027dbc7b696e8407fe50b5a94c2cd2e082ddadfe89403d792b7e57be4ebf"
+    },
+    "source": {
+      "bytes": 3940271,
+      "matches_public": true,
+      "path": "source.archive",
+      "public_sha256": "ba90faebc35f7dec957ba3c1b88ed40a2c07f58795fb898499834ceb66d811d6",
+      "sha256": "ba90faebc35f7dec957ba3c1b88ed40a2c07f58795fb898499834ceb66d811d6"
+    }
+  },
+  "source_identity": "Mathesis public projection",
+  "work": {
+    "abstract_text": "How can researchers build on one another's work with AI while a problem is still open? We describe a research process in which people choose the questions and judge the arguments, AI agents search for proofs and counterexamples, and Lean 4 checks formal submissions. A shared record preserves partial results and the questions they leave open. Each accepted proof becomes available for the next investigation. We evaluate this approach to human-in-the-loop recursive self-improvement through a blinded manuscript benchmark, a six-domain comparison, verification ablations and an audit of 25,375 completed pull requests. The programme brought together 223 scholars at institutions in 38 countries and regions for collaboration or research exchange. On 29 December 2026, the public Lean4Human catalogue held 5,176 verified results in mathematics and physics. We trace two paths through that record. Three accounts contributed successive bounds and the exact answer to a question about quantum noise. In two quantum games, an idea from the first problem led to a counterexample for the second, whose proof supplied lemmas for the first. Both cases show what researchers can learn from the steps leading up to an accepted proof.",
+    "authors": [
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Chloe Chew"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Abigail Deng"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Zongzhe Huang"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Louis Li"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Rona Liang"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Kai Huei Lim"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Kai Wei Lim"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Yitian Liu"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Haobo Ma"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Wen Niu"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Jianwei Su"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Calvin Tan"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Haylee Wang"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Jason Wang"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore",
+        "name": "Shining Wang"
+      },
+      {
+        "affiliation": "ChronoAI Pte Ltd, Singapore; National University of Singapore, Singapore",
+        "name": "Wenlin Zhang"
+      }
+    ],
+    "changelog": "The [programme cover](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=4#page=1) now identifies the project as Lean4Human (The Omega Institute). The study, authors, affiliations and [directory of 700 institutions](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=4#page=30) are unchanged.",
+    "concept_doi": null,
+    "current_version": 4,
+    "doi": null,
+    "issues_url": "https://github.com/mathesis-papers/human-in-the-loop-automated-research/issues",
+    "kind": "methodology",
+    "lean_source": null,
+    "license": "CC-BY-4.0",
+    "msc": [],
+    "pdf": {
+      "bytes": 4725160,
+      "sha256": "acb9027dbc7b696e8407fe50b5a94c2cd2e082ddadfe89403d792b7e57be4ebf",
+      "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=4"
+    },
+    "previous_version": "3",
+    "publication": "public",
+    "published_on": "2026-12-29T18:12:14.646725195Z",
+    "record": "human-in-the-loop-automated-research",
+    "repository_name": "10.5281-zenodo.24626945-human-in-the-loop-automated-research-verification-centered-scientific",
+    "repository_url": "https://github.com/mathesis-papers/human-in-the-loop-automated-research",
+    "source": {
+      "bytes": 3940271,
+      "sha256": "ba90faebc35f7dec957ba3c1b88ed40a2c07f58795fb898499834ceb66d811d6",
+      "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/source?version=4"
+    },
+    "title": "Human-in-the-Loop Automated Research: Verification-Centered Scientific Discovery",
+    "version_label": "v1.4",
+    "versions": [
+      {
+        "archive": {
+          "concept_doi": "10.5281/zenodo.24626945",
+          "doi": "10.5281/zenodo.24626946"
+        },
+        "changelog": "Initial public methodology release (`24` A4 pages, SHA-256 `e3c392b39a07ec9d60c55753d9ff5140bd24a830343c83e139c94fbb350c9794`).\n\n- Expanded blinded external benchmark to $N = 30$ public manuscripts ($n = 10$ per cohort) across three named frontier model families (OpenAI Codex `gpt-6.1-sol`, Anthropic Claude `claude-opus-5-5`, and Google Gemini; 90 evaluations; Kendall $W = 0.828$; exact 184,756-split permutation tests).\n- Added controlled 20-claim mechanistic ablation comparing single-family prose review, cross-family prose union/intersection, and an executable counterexample obligation gate (FPR $30\\% \\to 0\\%$, precision $100\\%$, F1 $94.7\\%$), archiving all 20 executable Python verification scripts.\n- Added large-scale public admission-gate audit of 24,925 completed Lean 4 contributions (and 1,000 recent consecutive PRs) in `the-omega-institute/trureturing`.\n- Integrated 78 external references including 2026 scholarly discourse on scientific slop, proof indigestion, and peer-review obligation thresholds.\n- Standardized author affiliations (`ChronoAI Pte Ltd, Singapore`; Wenlin Zhang additionally `National University of Singapore, Singapore`, alphabetical order by surname) and AI usage statement.",
+        "pdf": {
+          "bytes": 896517,
+          "sha256": "e3c392b39a07ec9d60c55753d9ff5140bd24a830343c83e139c94fbb350c9794",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=1"
+        },
+        "published_on": "2026-11-28T12:08:18.206010634Z",
+        "revision": "1",
+        "source": {
+          "bytes": 312433,
+          "sha256": "0da223c03ce19fdb473b6c5b9a8b4be65effc647bc8817e67e7d607ca96ff3d0",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/source?version=1"
+        },
+        "version_label": "v1.0"
+      },
+      {
+        "changelog": "This edition opens with the research programme and adds a [directory of 700 institutions](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=2#page=30). Coauthors listed 18 affiliations on joint preprints. We exchanged correspondence with researchers at 330 more institutions and wrote to researchers at another 352. The directory reflects contact through 29 December 2026. The 28-page study dated 3 December remains unchanged. It includes the 20-preprint inventory, the six-domain comparison, the Lean proof audit and the analysis of 25,375 pull requests.",
+        "pdf": {
+          "bytes": 1167746,
+          "sha256": "442a2947b57863bfd0c1c3a4737583d34fcf2ee0ac450bb7e7d6f285a03d9d46",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=2"
+        },
+        "published_on": "2026-12-29T09:33:19.847672835Z",
+        "revision": "2",
+        "source": {
+          "bytes": 2781069,
+          "sha256": "ee110165086c8b7f2e115819384938ab276b6bdf0aacc6c96e8e58038a5cb9ab",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/source?version=2"
+        },
+        "version_label": "v1.2"
+      },
+      {
+        "changelog": "How does one researcher pick up where another left off? [Section 4.1.1](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=3#page=11) follows three contributors from a partial bound on quantum noise to an exact answer. It then traces a construction from one quantum game to a second and follows the proof code back to the first. The Lean4Human snapshot records 5,176 verified results on 29 December 2026. The [directory of 700 institutions](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=3#page=30) groups affiliations by coauthorship, two-way correspondence and outgoing contact.",
+        "pdf": {
+          "bytes": 4725545,
+          "sha256": "cdf7f63e478bfcbe7bdc2beb9beb2668665348d765c43c9b3682b594085762b9",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=3"
+        },
+        "published_on": "2026-12-29T17:30:48.901706872Z",
+        "revision": "3",
+        "source": {
+          "bytes": 3937904,
+          "sha256": "9e020ba82bce32fceebafb7fed82cd4ae0a100d7b5f58ec462e03f372aef58d4",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/source?version=3"
+        },
+        "version_label": "v1.3"
+      },
+      {
+        "changelog": "The [programme cover](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=4#page=1) now identifies the project as Lean4Human (The Omega Institute). The study, authors, affiliations and [directory of 700 institutions](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=4#page=30) are unchanged.",
+        "pdf": {
+          "bytes": 4725160,
+          "sha256": "acb9027dbc7b696e8407fe50b5a94c2cd2e082ddadfe89403d792b7e57be4ebf",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=4"
+        },
+        "published_on": "2026-12-29T18:12:14.646725195Z",
+        "revision": "4",
+        "source": {
+          "bytes": 3940271,
+          "sha256": "ba90faebc35f7dec957ba3c1b88ed40a2c07f58795fb898499834ceb66d811d6",
+          "url": "/api/v1/collected-papers/human-in-the-loop-automated-research/files/source?version=4"
+        },
+        "version_label": "v1.4"
+      }
+    ],
+    "work": "human-in-the-loop-automated-research"
+  }
+}

@@ -15,6 +15,7 @@ import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import build_paper as build
 import publish_version as pv
 
 
@@ -269,6 +270,26 @@ class MockTransport:
 
 
 class PublishVersionTests(unittest.TestCase):
+    def test_programme_name_is_reserved_for_the_cover(self):
+        texts = build.sources()
+        programme = REPO_ROOT / "paper/programme.tex"
+        manuscript = REPO_ROOT / "paper/main.tex"
+        label = "Lean4Human (The Omega Institute)"
+        self.assertEqual(texts[programme].count(label), 1)
+        self.assertNotIn("Omega Institute", texts[manuscript])
+        for extra in ("The Omega Institute", label):
+            changed = {**texts, manuscript: texts[manuscript].replace(
+                "ChronoAI Pte Ltd, Singapore", f"ChronoAI Pte Ltd, Singapore, {extra}", 1
+            )}
+            with patch.object(build, "sources", return_value=changed):
+                with self.assertRaisesRegex(SystemExit, "Forbidden source string"):
+                    build.audit_sources()
+        for copies in (0, 2):
+            changed = {**texts, programme: texts[programme].replace(label, label * copies)}
+            with patch.object(build, "sources", return_value=changed):
+                with self.assertRaisesRegex(SystemExit, "exactly one"):
+                    build.audit_sources()
+
     def test_deterministic_zip_and_repo_envelope_valid(self):
         zip1 = pv.build_source_zip(REPO_ROOT)
         zip2 = pv.build_source_zip(REPO_ROOT)
@@ -277,6 +298,15 @@ class PublishVersionTests(unittest.TestCase):
             names = zf.namelist()
             self.assertIn("paper/main.tex", names)
             self.assertIn("mathesis.json", names)
+            snapshot = json.loads(zf.read("data/overview-2026-12-29.json"))
+            self.assertEqual(snapshot["provedProblems"] + snapshot["disprovedProblems"], 5176)
+            self.assertEqual(snapshot["totalProblems"] - snapshot["unprovedProblems"], 5176)
+            manuscript = zf.read("paper/main.tex").decode("utf-8")
+            self.assertIn(r"\label{sec:public-reuse}", manuscript)
+            self.assertIn("5,176 verified results", manuscript)
+            marks = {f"paper/marks/{i:02}.png" for i in range(1, 49)}
+            marks.update({"paper/marks/lean4human.png", "paper/marks/gh.png"})
+            self.assertEqual(marks, {n for n in names if n.startswith("paper/marks/")})
             self.assertTrue(all("__pycache__" not in n for n in names))
             self.assertTrue(all(not n.startswith(".git") for n in names))
 
@@ -285,18 +315,21 @@ class PublishVersionTests(unittest.TestCase):
         self.assertEqual(envelope["paper"]["kind"], "methodology")
         self.assertEqual(envelope["paper"]["license"], "CC-BY-4.0")
         self.assertEqual(len(envelope["paper"]["authors"]), 16)
+        self.assertNotIn("Omega Institute", json.dumps(envelope["paper"]["authors"]))
         self.assertTrue(envelope["paper"]["abstract"].startswith(
-            "Scientific discovery rests on recognizing the boundaries of existing knowledge"
+            "How can researchers build on one another's work with AI while a problem is still open?"
         ))
-        self.assertEqual(envelope["version"], 2)
-        self.assertEqual(envelope["previous_version"], 1)
-        self.assertEqual(envelope["paper"]["version_label"], "v1.2")
+        abstract = manuscript.split(r"\begin{abstract}", 1)[1].split(r"\end{abstract}", 1)[0]
+        self.assertEqual(envelope["paper"]["abstract"], " ".join(abstract.replace("~", " ").split()))
+        self.assertEqual(envelope["version"], 4)
+        self.assertEqual(envelope["previous_version"], 3)
+        self.assertEqual(envelope["paper"]["version_label"], "v1.4")
         self.assertIn("directory of 700 institutions", envelope["paper"]["changelog"])
         for filename in ("programme.tex", "institutions-cover.tex", "institutions.tex"):
             self.assertIn("paper/" + filename, names)
         self.assertEqual(pdf, (REPO_ROOT / "main.pdf").read_bytes())
         self.assertEqual(pdf, (REPO_ROOT / "output/pdf/research-lifecycle.pdf").read_bytes())
-        self.assertEqual(source_name, "source-v2.zip")
+        self.assertEqual(source_name, "source-v4.zip")
         self.assertEqual(envelope["review"]["pdf_sha256"], hashlib.sha256(pdf).hexdigest())
         self.assertEqual(envelope["review"]["source_sha256"], hashlib.sha256(source).hexdigest())
 
@@ -325,11 +358,11 @@ class PublishVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             code = pv.main([str(REPO_ROOT), "--out-dir", tmp, "--dry-run"])
             self.assertEqual(code, 0)
-            receipt = json.loads((Path(tmp) / "publication-receipt-v2.json").read_text(encoding="utf-8"))
+            receipt = json.loads((Path(tmp) / "publication-receipt-v4.json").read_text(encoding="utf-8"))
             self.assertEqual(receipt["mode"], "dry-run")
             self.assertTrue((Path(tmp) / "paper.pdf").is_file())
-            self.assertTrue((Path(tmp) / "source-v2.zip").is_file())
-            self.assertTrue((Path(tmp) / "zenodo-metadata-v2.json").is_file())
+            self.assertTrue((Path(tmp) / "source-v4.zip").is_file())
+            self.assertTrue((Path(tmp) / "zenodo-metadata-v4.json").is_file())
 
     def test_cli_full_v1_recovery_and_v2_without_leaking_tokens(self):
         mock = MockTransport()
@@ -380,7 +413,7 @@ class PublishVersionTests(unittest.TestCase):
                 "https://mathesis-omega-research.apps.chrono-ai.fun/papers/human-in-the-loop-automated-research?version=1",
             )
 
-            # 3) Publish v2 under same Concept DOI using --previous-zenodo-record-id.
+            # 3) Replay the historical v2 release with its own predecessor.
             with patch.dict(os.environ, env, clear=False):
                 code = pv.main(
                     [
@@ -393,7 +426,8 @@ class PublishVersionTests(unittest.TestCase):
                         "v1.1",
                         "--changelog",
                         "Revised following community feedback.",
-                        "--auto-previous-version",
+                        "--previous-version",
+                        "1",
                         "--previous-zenodo-record-id",
                         "25000001",
                     ]

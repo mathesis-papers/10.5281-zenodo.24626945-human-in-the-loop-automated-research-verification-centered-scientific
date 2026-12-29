@@ -1,0 +1,2074 @@
+    Lean4Human                                                               RESEARCH PROGRAMME                29 December 2026
+
+
+
+      Human-in-the-Loop Automated Research
+                      Verification-Centered Scientific Discovery
+                                      Lean4Human (The Omega Institute)
+
+                         COAUTHORS AND CORRESPONDENTS AT SELECTED INSTITUTIONS
+
+     Argonne National Laboratory                                          Rice University
+     Australian National University                                       Sapienza University of Rome
+     Austrian Academy of Sciences                                         Sorbonne University
+     Beihang University                                                   Steklov Mathematical Institute
+     California Institute of Technology                                   Tata Institute of Fundamental Research
+     CNRS                                                                 Technical University of Munich
+     Columbia University                                                  Tel Aviv University
+     Delft University of Technology                                       Trinity College Dublin
+     École normale supérieure-PSL                                         Tsinghua University
+     ETH Zurich                                                           University of British Columbia
+     Fudan University                                                     University of California, Berkeley
+     Hangzhou Dianzi University                                           University of Cambridge
+     Imperial College London                                              University of Chicago
+     Indian Statistical Institute                                         University of Copenhagen
+     Inria                                                                University of Geneva
+     KTH Royal Institute of Technology                                    University of Melbourne
+     KU Leuven                                                            University of Michigan
+     Leiden University                                                    University of Oxford
+     Massachusetts Institute of Technology                                University of São Paulo
+     Nanyang Technological University                                     University of Sydney
+     National University of Singapore                                     University of Vienna
+     Perimeter Institute for Theoretical Physics                          University of Washington
+     Politecnico di Milano                                                University of Waterloo
+     Princeton University                                                 Uppsala University
+
+                                                      Lean4Human
+Together, we have verified 5,176 results in mathematics and physics on Lean4Human. Our research connects
+scholars across 38 countries and regions. We decide which questions to pursue. AI agents keep searching
+for proofs and counterexamples. Lean 4 checks each proof. With the author’s approval, a verified result can
+become a paper with its own DOI. Anyone can join us in building a public knowledge graph and pushing the
+boundaries of what we know.
+
+
+
+                                     lean4human.org               Lean4Human on GitHub
+             These aﬀiliations refer to individual researchers. Read the paper · Introduction · Institution directory
+                      Human-in-the-Loop Automated Research:
+                      Verification-Centered Scientific Discovery
+                          Human scientific direction, anti-inflation formalization,
+                              executable review, and scholarly validation
+
+  Chloe Chew1 , Abigail Deng1 , Zongzhe Huang1 , Louis Li1 , Rona Liang1 , Kai Huei Lim1 , Kai Wei Lim1 ,
+Yitian Liu1 , Haobo Ma1 , Wen Niu1 , Jianwei Su1 , Calvin Tan1 , Haylee Wang1 , Jason Wang1 , Shining Wang1 ,
+                                              Wenlin Zhang1,2
+                   1 ChronoAI Pte Ltd, Singapore       2 National University of Singapore, Singapore
+
+                                    Authors are listed in alphabetical order by surname.
+
+                      3 December 2026         ·   Public research update 29 December 2026
+
+
+
+                                                        Abstract
+           How can researchers build on one another’s work with AI while a problem is still open? We describe
+      a research process in which people choose the questions and judge the arguments, AI agents search for
+      proofs and counterexamples, and Lean 4 checks formal submissions. A shared record preserves partial
+      results and the questions they leave open. Each accepted proof becomes available for the next investigation.
+      We evaluate this approach to human-in-the-loop recursive self-improvement through a blinded manuscript
+      benchmark, a six-domain comparison, verification ablations and an audit of 25,375 completed pull requests.
+      The programme brought together 223 scholars at institutions in 38 countries and regions for collaboration
+      or research exchange. On 29 December 2026, the public Lean4Human catalogue held 5,176 verified results
+      in mathematics and physics. We trace two paths through that record. Three accounts contributed successive
+      bounds and the exact answer to a question about quantum noise. In two quantum games, an idea from the
+      first problem led to a counterexample for the second, whose proof supplied lemmas for the first. Both cases
+      show what researchers can learn from the steps leading up to an accepted proof.
+
+
+Keywords: human-in-the-loop automated research; recursive self-improvement; scientific discovery; scien-
+tific slop; Lean 4; formal verification; executable peer review; scholarly collaboration.
+1    Introduction
+How many terms can a bound on quantum noise cover? One contributor found an example that put a ceiling
+on the answer. A second combined that example with a new estimate to narrow the answer to two adjacent
+integers in every dimension from three onwards. A third proved that the larger integer was correct. We can
+follow all three contributions because Lean4Human keeps the discussion alongside the precise question and
+the verified proof (Section 4.1.1).
+   As AI agents take on more of the work of discovery [41, 60], the value of a research record depends on what
+others can check and reuse. Fluent manuscripts can conceal errors in logic, evidence and attribution [2, 45].
+A machine proof can also be hard to understand. Terence Tao and the signatories of the Leiden Declaration
+warn of “proof indigestion” when formal results appear faster than researchers can explain and assess them
+[32, 60].
+   Existing automated research architectures leave four fundamental requirements unresolved. In A Society
+of AI Scientists, 936 autonomous agents across 35 laboratories produced 936 studies, yet blinded evaluation
+over 202 matched pairs rated them below human preprints in novelty (7.05 versus 7.45) and significance (7.04
+versus 7.34), with overclaiming in 73% of first-day manuscripts and text-only AI referees flagging 10 of 16
+repaired drafts versus 11 of 16 broken originals [2]. Literature-grounded automated reviewers such as Stan-
+ford Agentic Reviewer and OpenAIReview improve prose critique, yet their outputs remain unverified text:
+the strongest OpenAIReview configuration missed 28.4% of injected errors across eight arXiv fields [27, 42],
+and recent peer-review analysis in Nature Machine Intelligence warns that low-cost AI criticism overwhelms
+authors with false-positive “review slop” unless objections clear an explicit “obligation threshold” [58]. Mean-
+while, standalone theorem provers certify logical validity for a given syntax without curating significance or
+curbing synthetic library inflation, and session-bound coding agents lose verified state whenever models or
+tasks change.
+   To overcome these challenges, we introduce a verification-centered methodology for human-in-the-loop re-
+cursive self-improvement in scientific discovery and evaluate it on its strictest deductive proving ground across
+mathematics, quantum information, mathematical physics and theoretical computer science. Our framework
+rests on a clear division of labor: human researchers provide the scientific vision (from precise open con-
+jectures to embryonic conceptual intuitions), redirect false premises, evaluate the readable proof and retain
+authorship and publication authority, while an open, model-agnostic orchestration harness executes large-scale
+derivation, refutation and formal verification.
+   Recursive self-improvement describes a system whose outputs raise its own future capability [16]. Recent
+systems close this loop around an agent’s own code or search policy [57, 81, 83]. A 2026 survey orders such
+loops by what is improved and by how far the loop is closed, ranks formal verifiers as the strongest grounding
+signal and identifies research direction-setting as the step that keeps humans in the loop [9]. Our methodology
+applies the recursion to the research process itself. The verified outputs of one cycle (frozen Lean 4 theorems,
+executable review targets, scholars’ counterexamples and gap repairs, and refined admission gates) become
+the starting base and the working tools of the next. The Lean 4 kernel grounds every admission, and human
+researchers and collaborating scholars set the direction and judge the proofs in every cycle. The improvement
+is held in externally stored, machine-checked state that every model family and every human collaborator
+draws on.
+    Four tightly coupled mechanisms anchor the workflow:
+• External shared state and model-agnostic orchestration. Authoritative objectives, versioned snapshots,
+  claim statuses and gate outcomes live outside any individual model’s conversation window, allowing het-
+  erogeneous reasoning agents, theorem provers and human collaborators to hand off work and audit every
+  step without vendor lock-in.
+• Anti-inflation formal admission. Every new Lean 4 unit must clear four public gates (preregistration before
+  probing, library-first reuse, rejection of bind-only wrappers and an explicit non-trivial escape witness or
+  verbatim open-problem settlement) before entering the frozen knowledge base.
+• Cross-family adversarial critique with executable review obligations. Cold reviewers from independent
+
+
+                                                       2
+    model families attack frozen snapshots, and disputed claims are converted into executable verification targets
+    whose deterministic verdict returns directly to the manuscript, enforcing Sun et al.’s obligation threshold in
+    practice.
+• Readable exposition and collaboration with living scholars. Bilingual living books present each research
+  line in self-contained human prose and link formal theorems to pinned frozen declarations. Direct collab-
+  oration with living domain experts, often the authors of the original open problems, tests mathematical
+  meaning, attribution and the next research direction.
+   The live programme shows this loop at work. As of 3 December 2026, we have been collaborating with 223
+scholars in more than 35 countries across 230 threads, including 32 joint-paper collaborations. This work has
+led to 20 arXiv preprints: external scholars coauthored 19, and we published one after an external specialist
+confirmed its result. Flagship results include the exact zero-forcing numbers of generalized Petersen graphs,
+subadditivity across the Nichols–Wootters entropy family, and two open-conjecture settlements in the formal
+ledger (case (ii) of the weighted Böttcher–Wenzel conjecture and width-three quantum max-flow/min-cut for
+the bridge tensor network). Of 1,066 scholars we contacted with readable proofs and linked Lean 4 sources,
+509 replied (47.7%) and 380 returned positive assessments. Participating faculty report that exploratory work
+that ordinarily takes months compresses into days or a single week. An instrumented 33-hour research trace
+recorded 31 brief human messages guiding six kernel-verified Lean 4 units and 52 early refutations. As of 26
+November 2026, the programme’s Lean 4 base indexes 2,248 of 2,273 literature problems as formally resolved
+and contains 16,966 frozen modules, with 18,367 verified dependency-graph nodes and 27,691 directed edges.
+The internal review register records 212 drafts.
+    The supporting blinded benchmark finds that collaborative preprints have the highest mean score under
+every judge. In the matched-problem control, Python execution raises autonomous checkpoint resolution
+from 13/18 to 18/18, and collaborative preprints win all six comparisons against AI with execution under
+both cross-family judges even when literature attribution is excluded. In a version-blinded comparison of
+arXiv revisions, the largest score gains accompany substantive mathematical repairs, including a 4.2-point
+gain within 30 days. The ablations show that executable gates reduce false positives and that Lean 4 proof-
+step checks supply kernel-checked witnesses for all 20 defect rejections. The public admission-gate audit
+documents pre-admission filtering across 25,375 completed pull requests and measures the recursion directly:
+in the 20,674-module Lean tree, 85.9% of internal import edges carry declaration-level reuse of earlier verified
+results.
+   Sections 2 and 3 diagnose why unguided automation stalls and specify our architecture. Section 4 presents
+public preprints and scholar engagement, followed by the 33-hour research trace, the blinded comparisons
+and matched control, and the gate ablations and repository audit. Section 5 gives the design principles, future
+outlook and limitations. Appendix A gives programme counts and archived reproducibility records.
+
+
+2     Why Unguided Automation Stalls
+Automated scientific discovery has advanced along three largely separate tracks: autonomous paper generation,
+formal theorem proving and automated peer review, building on earlier robot-scientist and AI-for-science
+frameworks [15, 29, 30, 66, 74]. Taken in isolation, none of these tracks prevents the twin failures emerging
+at scale: scientific slop on the informal side and proof indigestion on the formal side. Examining where current
+architectures break across the research stack defines the exact requirements for human-in-the-loop verification.
+
+Scientific slop and proof indigestion. As automated tools shift theoretical work from proof scarcity to proof
+abundance, Terence Tao distinguishes five stages in a healthy research pipeline (solving, verification, expo-
+sition, peer review and community digestion). He warns that accelerating only the first two stages produces
+“proof indigestion” whenever opaque machine outputs outpace human understanding and fail the “chalkboard
+test” of genuine mastery [60]. The Leiden Declaration echoes this warning across the mathematical com-
+munity, highlighting plausible yet flawed AI arguments, weakened attribution and eroding human agency
+over research agendas [32]. Empirical audits confirm the prose pathology. In Science or Slop?, Oh et al.
+
+
+                                                         3
+benchmark 390 AI-generated papers against matched human manuscripts and show that even when individ-
+ual paragraphs read smoothly, global failures in structure, argument coherence and evidentiary grounding
+identify AI-generated slop with 85.9% accuracy and track human peer-review rejections [45]. Likewise, the
+936 autonomous studies in A Society of AI Scientists trail human preprints in novelty and significance, show
+73% first-day overclaiming and confuse text-only AI referees on broken versus repaired drafts [2]. Scaling
+autonomous generation without human direction at entry and readable verification at exit increases manuscript
+volume faster than scientific insight.
+
+Paper generators and coding agents without persistent formal grounding. A growing body of au-
+tonomous systems links idea generation, code execution and manuscript drafting into end-to-end loops,
+including The AI Scientist and AI Scientist-v2 [37, 75], DeepScientist [69], AI-Researcher [59], Kosmos
+[40], PaperOrchestra [56], CycleResearcher [68], and Google’s ScientistOne and ScientistTwo, which tie
+experimental evidence chains to screening, ablations and review and rebuttal cycles [39, 41]. Human-guided
+systems keep scientists inside experimental loops: Agent Laboratory, CodeScientist and AutoResearchClaw
+retain iterative human oversight over code-based exploration [25, 36, 52], while Co-Scientist and chemistry
+agents connect researcher-guided hypotheses to wet-laboratory experiments [4, 6, 17]. In algorithmic and
+empirical domains, program-search and coding-agent frameworks such as FunSearch, AlphaEvolve, AIDE,
+MARS, AutoSOTA, EvoScientist, MLAgentBench and OpenAI4S optimize against executable benchmarks
+[7, 23, 28, 34, 38, 44, 51, 80], building on general agent interfaces and memory layers such as ReAct, Auto-
+Gen, MetaGPT, SWE-agent, OpenHands, Voyager, Reflexion and MemGPT [20, 46, 54, 64, 67, 72, 76, 78].
+For deductive science, empirical heuristics and ephemeral coding sessions leave a core gap: central claims
+require machine-checked validity and persistent state that survives across models, runtimes and multi-week
+collaborations.
+
+Formal provers without curation, exposition or scholarly closure. Formal proof assistants establish de-
+ductive ground truth. Lean 4 and its community library Mathlib [12, 62] anchor a rapidly advancing ecosystem
+of neural theorem provers and interactive tools, ranging from Draft, Sketch, and Prove, LeanDojo, Lean Copi-
+lot and LeanAgent [26, 31, 55, 77] to DeepSeek-Prover-V1.5 and V2, Goedel-Prover, Kimina-Prover, Seed-
+Prover, AlphaProof, Aristotle, AlphaGeometry and AlphaGeometry2 [1, 8, 10, 24, 35, 50, 63, 65, 73]. A
+proof kernel certifies logical entailment, not mathematical value. Left unguarded, automated provers generate
+“formal slop”: hundreds of trivial specializations and wrappers that bloat shared libraries without advancing
+a theorem. Collaborative human-led precedents, including AI-guided mathematical intuition [11, 14], Poly-
+math [18] and the Equational Theories Project [5], show that lasting progress pairs computational scale with
+human problem framing, transparent exposition and peer dialogue. Drawing on supervisory control and mixed-
+initiative interaction [3, 21, 48, 53], preregistration [43], provenance standards [70, 71] and auditable agent
+records [49, 79, 80], a durable research loop binds formal validity to explicit human authority and versioned
+public state.
+
+Automated peer review and obligation thresholds. Automated reviewing has progressed rapidly while ex-
+posing a sharp structural asymmetry. Stanford Agentic Reviewer (Jiang and Ng; paperreview.ai) retrieves
+arXiv literature to generate prose critiques whose Spearman correlation with human ICLR 2025 scores reaches
+0.42, compared with 0.41 for agreement between human reviewers [27]. When Google’s ScientistTwo uses it
+as a held-out referee, ScientistTwo manuscripts score 5.7 ± 0.6 (with 72.1% passing the automated acceptance
+threshold, versus 7.5 and 91.9% on the in-distribution ScholarPeer referee [19, 41]), while AI-Researcher,
+CycleResearcher, AI Scientist-v2 and ScientistOne score 0% at that held-out threshold. Prose-only review-
+ing still misses major errors. Benchmarking OpenAIReview, coarse, Reviewer3 and zero-shot review across
+six models, Nguyen et al. find that the strongest configuration (OpenAIReview with GPT-5.5, 83.0% pair-
+wise accuracy) catches 71.6% of injected errors across eight arXiv disciplines, missing 28.4%, while the
+union of six models reaches 83.3% and human readers cite false positives and nitpicks as leading flaws [42].
+Complementary studies evaluate textual faithfulness and review utility [33, 61], while multi-agent debate and
+LLM-as-a-judge audits document self-preference and correlated errors [13, 22, 47, 82]. In Nature Machine
+Intelligence, Sun et al. warn that because generative AI makes plausible objections nearly free while verifying
+
+                                                      4
+them stays costly, peer review risks drowning in review slop unless criticisms clear an explicit “obligation
+threshold” [58]. Converting a disputed claim into an executable Lean 4 verification target, governed by the
+anti-inflation admission gates of Section 3.3, implements that threshold directly: the proof kernel determines
+whether an objection holds and returns the verdict to the manuscript.
+   Table 1 compares how major system families allocate execution, grounding, verification and human respon-
+sibility across the research stack. Section 4.1 reports the programme’s publications and scholar engagement,
+and Section 4.3 compares public manuscripts under a common blinded rubric.
+
+Table 1: Comparison across the automated research stack. Cells summarize reported mechanisms; the Google row
+aggregates complementary systems, and Section 4.3 provides the direct common-rubric benchmark.
+
+System family             Underlying substrate      Paper generation /         Review / verification       Human role
+                                                    grounding                  arbiter
+Google [10, 17, 24,       Lean proving; geometry    Co-Scientist hypotheses;   Kernels for formal tasks;   Scientist guidance in
+39, 41, 44, 51, 63]       engines; executable       ScientistOne evidence      executable fitness,         Co-Scientist; task and
+                          program search            chain; ScientistTwo        wet-lab tests or            benchmark design
+                                                    experiments and            automated referees
+                                                    rebuttals                  elsewhere
+Coding-agent science      Code actions, sessions    CodeScientist              Execution and               Semi-automated
+[25, 67, 76, 80]          and coding interfaces     experiments;               experimental evaluation     guidance; tools for
+                                                    session-linked artifacts                               coding actors including
+                                                                                                           OpenAI Codex
+Autonomous research       Agent societies, tree     Agent journals;            Reproduction, model         Goals, laboratory or
+[2, 40, 45, 56, 69, 75]   search and progressive    experimental reports;      referees, slop              evaluation design
+                          investigation             coordinated drafting       benchmarks and scalar
+                                                                               scores
+External automated       Retrieval and              Literature-grounded        Quality correlation,        Human reviews and
+review                   multi-model critique       prose reviews              textual utility,            feedback as evaluation
+[19, 27, 33, 42, 58, 61]                                                       injected-error recall and   signals
+                                                                               obligation triage
+Collaborative formal      Polymath collaboration;   Joint mathematical         Formal checks,              Distributed problem
+mathematics               shared formal             arguments and              community norms and         solving, digestion and
+[5, 18, 32, 60]           mathematics               human-digested             peer understanding          stewardship
+                                                    exposition
+This methodology          Open, model-agnostic      Living bilingual books;    Executable Lean 4           Scientific direction
+                          harness; Lean 4 kernel    formal-to-prose links;     review targets; kernel      (conjectures or
+                          and admission gates       coauthored manuscripts     proofs; certificates;       intuitions), redirection,
+                                                                               expert checking             proof judgment and
+                                                                                                           authorship
+
+
+
+
+3     Methodology: Human-Guided, Verification-Centered Discovery
+3.1    Human Direction, External State and Claim Transparency
+A research line is an evolving scientific objective that spans sessions, formalization tasks and manuscripts.
+Within this supervisory model, human researchers set the scientific direction (from precise open conjectures
+to embryonic conceptual intuitions), redirect failed premises, set resource budgets and retain authority over
+authorship and external commitments. Automated agents execute bounded technical work that turns those
+directions into candidate definitions, counterexamples, formal proofs and drafts. Because authoritative state
+lives in versioned external records outside any individual model’s conversation window (Box 1; Figure 1), new
+models and human collaborators can inspect every accepted claim and unresolved obstacle without losing
+scientific continuity. Table 2 tracks each claim’s evidential basis across drafts, living books and reviews,
+keeping informal prose distinct from machine-checked proof.
+
+
+
+
+                                                                 5
+  Box 1. Research line under supervisory control
+  Let 𝑆𝑡 denote the shared research state at step 𝑡: the active objective, task queue, versioned source snapshots,
+  statement identities, gate outcomes and resource bounds. Let 𝐴𝑡 be the participating actors and 𝐺 the applicable
+  verification and review gates, where each actor 𝑎 ∈ 𝐴𝑡 holds declared read and write permissions (𝑅(𝑎), 𝑊 (𝑎)).
+  Human input 𝑢 𝑡 updates the scientific direction or constraints, while an agent submits an artifact 𝑥 𝑡 together with
+  its supporting evidence. A promotion enters the shared record only when the relevant gate 𝑔 ∈ 𝐺 accepts that exact
+  version:
+                                            𝑆𝑡+1 = 𝐹 (𝑆𝑡 , 𝑢 𝑡 , 𝑥 𝑡 , 𝑔(𝑥 𝑡 ; 𝑆𝑡 )),
+  where 𝐹 denotes the recorded state transition of the workflow rather than a learned policy. Failed checks remain
+  visible as named obstacles or repair tasks, human decisions stay distinct from kernel and referee outcomes, and any
+  joining actor reconstructs context directly from 𝑆𝑡 .
+
+
+                          read-only observation
+
+
+                 Human                                                                             Verification
+                                   𝑢𝑡     Shared state 𝑆𝑡             Joining actors         𝑥𝑡
+               researcher                                                                             gates
+                                           queue, versions,             derive, test,
+             direction, limits,                                                                    kernel, review,
+                                              evidence                   formalize
+                 decisions                                                                            authority
+
+
+                                                              accepted version or named obstacle
+
+Figure 1: Human-guided supervisory control through external shared state. Both verified advances and failed attempts
+remain visible to the human researcher, while models and runtimes can be swapped without altering the scientific objec-
+tive, artifact identities or verification rules. Gate outcomes are kept distinct: agreement among language models never
+promotes a statement to kernel-checked status.
+
+
+Table 2: Claim status and evidence standards used across drafts, living books and internal review. Labels identify what
+kind of evidence backs a statement rather than assigning an ordinal quality score.
+
+Status               Evidential basis                         Meaning for readers and reviewers
+LEAN                 Pinned frozen declaration and            Literal formal statement verified under declared definitions
+                     passing kernel check                     and axioms
+PROVED               Complete human-readable proof            Checked prose argument whose formalization status is
+                     with independent review                  tracked separately
+CLASSICAL            Primary literature check with            Verified attribution to an established external theorem
+                     matched hypotheses
+HYPOTHESIS           Explicit premise stated in the           Declared assumption in a conditional result
+                     theorem
+CONJECTURE           Precisely stated open target             Unresolved mathematical problem under active study
+PROGRAMME            Guiding direction with explicit          Research agenda requiring further theorems or definitions
+                     missing links
+REFUTED              Quoted claim paired with an              Falsified statement, retained with its repaired version when
+                     explicit counterexample                  found
+
+
+
+3.2      Coupling Formal Verification to Readable Exposition
+Tao’s “proof indigestion” diagnosis [60] highlights that machine verification produces lasting science only
+when readers can inspect, check and digest the argument. Our architecture therefore places the formal verifi-
+cation hub at the centre of four coupled feedback loops (Figure 2). These loops connect exploratory derivation,
+bilingual living exposition, claim-centered internal review (Section 3.5) and direct engagement with living do-
+main scholars under the control boundaries of Sections 3.1 and 3.4.
+   Together these loops close a recursion with human researchers inside it. In the notation of Box 1, every
+accepted artifact enlarges the shared state, and 𝑆𝑡+1 is the base from which the next derivations, reviews and
+scholarly exchanges start. Verified units are imported by later derivations through the library-first reuse gate,
+
+                                                               6
+settled review disputes return as executable targets and library theorems, and scholars’ corrections re-enter as
+new verified units. Human researchers choose the direction and accept the proof in every cycle, and Section 4.4
+measures the resulting reuse at declaration level.
+   This coupling enforces a bidirectional discipline between formal code and human prose. A manuscript
+claim may invoke a frozen Lean 4 theorem only after its informal definitions, quantifiers and hypotheses are
+verified to match the formal declaration; whenever review detects a discrepancy in that bridge, the claim
+drops back to open or prose-only status until repaired. Conversely, rewriting a machine-checked derivation
+into clean, self-contained prose often exposes hidden assumptions or retrieves an already verified result from
+the library, closing expository gaps without duplicating work.
+
+                                  Human scientific direction, proof judgment and authorship
+
+         Derivation and tests
+                                                                                                                 s   Living bilingual books
+           candidate proofs            uni                                                                     st
+                                             ts /                                                          que       readable proofs and scope
+            and refutations                         reu                                                / re
+                                                          se                                    ults
+                                                                                           res
+                                                                Formal verification hub
+                                                                   kernel, admission,
+                                                                     frozen ledger
+                                                            s                             pro
+           Internal review                               eck                                 ofs
+                                                    / ch                                           / qu              Living domain scholars
+           & formal targets               ets                                                             est
+                                                                                                              ion
+                                      targ                                                                       s        expert checking
+         claim extraction, Lean
+                                                                                                                         and coauthorship
+            targets & probes
+
+                                   Shared state, versioned skills and read-only observation
+
+Figure 2: Coupled research loops anchored around formal verification. Claim-centered internal review feeds executable
+Lean 4 targets and private kernel probes back to the hub, while living domain scholars bring independent judgment of
+meaning, attribution and exposition. Bidirectional arrows indicate exchanges of artifacts and questions across distinct
+standards of evidence.
+
+
+
+3.3   Preventing Synthetic Lemma Inflation
+A proof kernel certifies logical validity indiscriminately: it accepts a trivial repackaging of Mathlib as readily
+as a deep theorem. Left unchecked, automated theorem provers quickly generate “formal slop”, producing
+dense collections of synthetic lemmas that inflate repository counts without adding mathematical substance.
+To separate formal validity from genuine contribution, every new Lean 4 unit must clear four admission gates
+before its first freeze (Box 2). Here binding operations refer to routine instantiation, substitution, projection,
+recombination or normalization of available library facts, and an escape witness marks an intermediate proof
+step beyond those operations.
+
+  Box 2. Four anti-inflation formal admission gates
+  1. Public preregistration before probing. Record the exact target statement, expected non-binding steps and
+     admission basis in a public issue before Lean probing begins; changing the target requires a fresh preregistration.
+  2. Library-first reuse. Search the frozen knowledge base, pinned Mathlib and admissible libraries first, importing
+     existing theorems directly rather than reproving them.
+  3. No bind-only declarations. Pure instantiation, substitution, projection, recombination or normalization of ex-
+     isting facts cannot enter as a standalone entry. Auxiliary lemmas must either serve an active proof path or state
+     the conclusion of a settled open problem.
+  4. Escape witness or verbatim open-problem settlement. First freeze requires either a registered intermediate
+     proposition escaping the declared binding operations, or the verbatim settlement of a named literature problem
+     verified against the current literature. Finite enumeration enters only as a typed refutation of a named claim.
+     Table 9 links to the pinned escape-witness definitions.
+
+
+
+
+                                                                           7
+    An escape witness does not score mathematical importance; instead, it forces every new unit to expose a
+non-trivial inferential step for human inspection. Settling a literature problem likewise requires preserving the
+source statement’s quantifiers, boundary cases and current open status during translation into Lean 4. Every
+admitted module must compile with zero sorry placeholders and only whitelisted foundational axioms before
+its statement identity and declarations are frozen; any later retraction propagates along dependency edges to
+dependent claims. Because automated admission applies identical rules to internal and external contributors,
+human mathematicians can focus on whether each frozen theorem matches the prose claim and advances the
+field.
+
+
+3.4   Open Model-Agnostic Harness and Cross-Family Critique
+Because reasoning models evolve rapidly, tying a long-horizon research programme to a single proprietary
+runtime creates institutional lock-in. Our harness therefore treats model and runtime independence as an in-
+terface contract: general-purpose coding agents, specialized neural theorem provers and human collaborators
+join by reading the same external state, adopting versioned skill rules and submitting versioned artifacts to
+identical verification gates. No actor’s identity relaxes a formal check.
+    To counter the self-preference and blind spots documented in single-model self-correction [22, 47, 82],
+the harness separates authoring, fresh-context adversarial review and re-verified integration (Box 3; minimal
+prompts in Appendix C). Reviewers inspect a frozen snapshot cold, before seeing the author’s list of caveats.
+Delegating across distinct model families reduces correlated model errors, while executable scripts and the
+Lean 4 kernel provide non-circular adjudication. Because cross-family review alone cannot eliminate shared
+training biases or translation slips, machine-checked obligations and living human referees remain essential.
+
+  Box 3. Cross-family delegation and integration contract
+  Each delegated task specifies an immutable source snapshot, exact hypotheses and boundary conditions, asking for a
+  complete proof, an explicit counterexample or a partial theorem that pinpoints the remaining obstacle. The returned
+  bundle must pair a readable argument with checked primary citations, executable verification scripts and explicit
+  claim statuses. A fresh reviewer from an independent model family then attacks every inference step, quantifier,
+  edge case and attribution before the integrating author independently rechecks both prose and code against the
+  same snapshot. Refuted claims are never quietly discarded: their counterexamples and repaired formulations stay
+  in the shared record.
+
+    Execution isolation separates authoring privileges from read-only independent review via scoped creden-
+tials and bounded sandboxes, while multi-machine orchestration schedules formal builds within measured
+memory limits. Versioned skill registries keep heterogeneous agents aligned on mathematical and supervi-
+sory rules, and read-only progress monitors expose runs and failures to human supervisors without granting
+any automated actor authority to publish or make external commitments.
+
+
+3.5   Executable Review Obligations and Collaboration with Living Scholars
+Prose-only automated peer review lowers the cost of generating objections without lowering the cost of check-
+ing them. This asymmetry motivated Sun et al. to propose an “obligation threshold” [58], while benchmarks
+show that strong agentic reviewers still miss roughly a quarter of injected errors [19, 27, 42]. Our internal
+review loop addresses this gap by translating disputed manuscript claims into executable Lean 4 verifica-
+tion targets alongside private kernel probes. After source verification and dependency extraction isolate a
+manuscript’s load-bearing claims, any contested implication becomes a concrete formal proposition whose
+hypotheses and conclusion can be inspected and tested. A failed check returns an explicit gap, counterex-
+ample or weakened hypothesis to the draft instead of an ambiguous prose critique. Across the live pipeline,
+212 internally reviewed drafts register 1,480 explicit statements, 211 drafts link to Lean 4 sources and seven
+curated executable targets accompany private kernel probes; source linkage, registered claims and completed
+formal proofs are tracked as distinct scopes. As this review and formal-target automation matures, the loop
+aims to pair every resolved research line with a self-contained manuscript and active external collaboration.
+  The architecture in Section 3.2 connects researchers through three channels. First, bilingual Chinese and
+English living books present each research line in continuously updated, human-readable prose where formal
+
+                                                          8
+theorems link to pinned frozen declarations, prose-only arguments state their exact status and open problems
+remain visibly open. Corrections update the statement and its dependent exposition in place. Second, direct
+scholarly correspondence shares the original problem context, readable proof and exact Lean 4 link with living
+domain experts, often the authors who posed the open problem. Scholars challenge steps, refine hypotheses,
+identify missing literature or enter joint authorship. We honour opt-outs immediately. Researchers retain
+control of authorship and publication.
+   Third, Lean4Human opens the discussion before a proof is complete. Each problem links a source question
+to a fixed Lean statement. Anyone can inspect the work, contribute an intermediate argument or use an AI
+agent to pursue the remaining case. The discussion records what the contributors tried. The verification
+record identifies the precise statement proved or disproved, the submitted code and the account credited with
+the first accepted solution. Reading the two records together reveals contributions that the final attribution
+alone cannot capture (Section 4.1.1).
+
+
+4     Programme Outcomes and Supporting Analyses
+We report the programme’s public preprints, mathematical results and scholar engagement in Section 4.1. The
+instrumented 33-hour trace records human messages, formal admissions and early refutations (Section 4.2).
+The blinded benchmark compares manuscript scores across three cohorts, the matched-problem control tracks
+mathematical checkpoint completion and scores across three workflows, and the longitudinal comparison mea-
+sures score changes between arXiv versions (Section 4.3). The ablations track claim verdicts and executable
+witnesses, and the repository audit measures admission patterns and formal reuse (Section 4.4).
+
+
+4.1   Public Preprints and Scholar Engagement
+As of 3 December 2026, we have been collaborating with 223 scholars at institutions in 38 countries and re-
+gions, and this work has led to 20 public arXiv preprints. External scholars who joined the work coauthored
+19, and we published one after an external specialist checked and confirmed its result. Flagship results include
+the exact zero-forcing numbers of generalized Petersen graphs (see Graph theory and combinatorics), subad-
+ditivity across the Nichols–Wootters entropy family (see Quantum information and statistical mechanics), and
+two open-conjecture settlements in the formal ledger, case (ii) of the weighted Böttcher–Wenzel conjecture
+and width-three quantum max-flow/min-cut for the bridge tensor network (Section 4.2).
+   Of 1,066 scholars contacted with readable proofs and linked Lean 4 sources, 509 replied (47.7%). In total,
+380 scholars returned positive assessments of the work, and 152 of them confirmed in writing that the result
+sent to them is correct. Suggestions or research directions came from 136 scholars, and 223 scholars entered
+collaboration or research exchange across 230 threads, including 32 joint-paper collaborations. Participat-
+ing scholars checked proofs and formalization details and contributed counterexamples or gap repairs. The
+programme honoured all 70 opt-out requests (6.6%) immediately.
+  First submissions rose from one in July and four in September to seven in October and eight in November.
+Appendix B and Table 10 record the version and scope of each preprint.
+   Qualitatively, participating faculty repeatedly report that exploratory derivations, exhaustive case splits
+and initial drafting that ordinarily consume months or an academic year compress into days or a single week.
+Scholars note that joining the loop lets them concentrate on the intellectual core Tao emphasizes [60]: setting
+research direction, checking the proof, digesting the conceptual mechanism and deciding where the theory
+should move next, while the harness executes technical branches. This pattern recurs across the correspon-
+dence and is reported here in aggregate.
+   In the reusable Lean 4 base, 2,248 of 2,273 indexed literature problems are formally resolved. The base
+contains 16,966 frozen modules across 18,367 verified dependency-graph nodes and 27,691 directed edges.
+The internal review register contains 212 drafts with 1,480 explicit claims and seven curated executable Lean 4
+targets (Table 8). The 20 public preprints span four mathematical and physical domains.
+
+
+
+
+                                                       9
+Quantum information and statistical mechanics (eight preprints). 2609.09753v3 proves failure of the
+data-processing inequality and convexity for generalized Bures–Wasserstein distance (induced by general-
+ized fidelity) in every dimension 𝑛 ≥ 2. 2610.05623v3 proves that positivity of signed Wigner periodiza-
+tions of centered one-mode Gaussian states in odd dimensions 𝑑 ≥ 3 is equivalent to the continuous uncer-
+tainty condition. It gives trace-norm approximation bounds and a sharp classification of squeezing regimes.
+2610.18816v2 proves equality of discrete and continuous Entanglement of Formation across the entire state
+space, including infinite values. 2611.04568v1 characterizes entanglement regions and dynamics in a cyclic
+two-qutrit family, including time-invariant negativity and persistent bound entanglement. 2611.15431v1
+proves subadditivity across the Nichols–Wootters entropy family with spectra in a common ambient dimen-
+sion and shows failure of strong subadditivity beyond von Neumann entropy. 2611.35714v1 establishes a
+sharp comparison of multipartite subentropy and linear-entropy subadditivity gaps, including equality cases
+and optimal continuity bounds. 2611.38858v1 derives a sharp lower bound on stationary entropy produc-
+tion from short-time correlation asymmetry, autocorrelation decay and the geometry of observable values.
+2611.39402v1 classifies finite-time negativity freezing and asymptotic decay under shared local Gaussian
+dephasing for a bipartite family with four levels per subsystem.
+
+Graph theory and combinatorics (five preprints). 2609.25128v4 establishes structural bounds, algo-
+rithms and exact sub-quorum coloring values. 2610.24059v1 settles exact zero-forcing numbers of general-
+ized Petersen graphs,
+
+                       𝑍 (𝑃(𝑛, 3)) = 8   (𝑛 ≥ 13),           𝑍 (𝑃(𝑛, 4)) = 10   (𝑛 ≥ 18),
+
+combining Lean 4 formalization of 𝑘 = 3 stabilization with independently checked DRAT certificates for
+𝑘 = 4. 2610.39941v2 analyzes block-exchange insertion descent over commuting source projections.
+2611.03956v1 investigates well-covered powers of Cartesian products and Cayley graphs. 2611.21657v1
+proves the Class 152 counting formula
+                                                  𝑛−1 ( )
+                                                  ∑    2𝑗
+                                       𝑎𝑛 = 1 +                   (𝑛 ≥ 1)
+                                                  𝑗=1
+                                                         𝑗
+
+and Lambert-series generating functions for Class 207 via 3 𝜙2 𝑞-Saalschütz summation.
+
+Sequences, automata and number theory (four preprints). 2609.33421v1 gives a Padovan-automatic
+characterization of a nested recurrence. 2610.20329v1 characterizes the submonoid generated by lazy and
+invertible cellular automata over the Klein four-group. 2610.29608v1 resolves centered residue sums modulo
+products of two distinct odd primes. 2611.15815v1 establishes golden-ratio lower bounds and Fibonacci
+orbit landings for variable-depth meta-nested recurrences alongside
+                                                             √      a Pascal-word convergence theorem for
+Grytczuk’s fixed-depth recurrence with sharp error order 𝑛/ log 𝑛 along interval maxima, while leaving the
+full variable-depth limit explicitly open.
+
+Information theory, automated reasoning and formal evaluation (three preprints). 2607.04534v1
+diagnoses proof-mechanism routing failures over Lean-verified algebraic structures. 2609.00706v1 intro-
+duces the certificate-producing EQT2 equational implication solver with derivations replayed inside Lean.
+2611.01064v1 proves that alternating binary words maximize input entropy at every positive length under
+two deletions and from received length five onward under two insertions.
+
+4.1.1   Open research on Lean4Human
+
+On 29 December 2026 at 15:37:53 UTC, the Lean4Human catalogue listed 7,049 propositions in mathematics
+and physics. Of these, 3,677 had proofs and 1,499 had disproofs, giving 5,176 verified results. The catalogue
+credited 28 distinct GitHub accounts with first accepted solutions. These totals include formalizations of
+known results. We selected two cases with explicit references to earlier work and followed those references
+from the public discussions to the accepted proofs.
+
+                                                        10
+Three contributions to one bound. In Remark 4.18, Caro and Graswald asked how many of the largest
+singular values of a matrix describing quantum noise one can sum while retaining their bound. Write 𝑘 ∗ (𝑑)
+for the largest admissible number in dimension 𝑑. On 19 December, loning used a matrix with a single nonzero
+entry to show that 𝑘 ∗ (𝑑) ≤ 2𝑑 − 2 for 𝑑 ≥ 2. On 26 December, ryanhumesg combined this example with
+a lower bound of 2𝑑 − 3 for every 𝑑 ≥ 3. Only the larger of the two integers remained to be tested. On 28
+December, ElonSG cited that discussion and submitted the Lean proof that the upper bound is sharp. The
+exact answer is 2𝑑 − 2 for all 𝑑 ≥ 2, including 𝑘 ∗ (2) = 2, and 𝑘 ∗ (1) = 1. The catalogue entry credits one
+account with the verified solution. The discussion shows how two others isolated the last question.
+
+An idea travels between two proofs. Two questions about Bolduc and Jennings’ quantum coloring games
+concern optimal play and the entanglement it requires. On 27 December, in a discussion of optimal play,
+ElonSG proposed a strategy using five vectors for a particular game. To answer the question about entan-
+glement, ElonSG enlarged the construction to 65 vectors. In a three-color game, the resulting strategy beats
+every finite-dimensional pure strategy using at most log2 3 ebits of entanglement. The short paper archived
+on 28 December credits the five-vector example on page 2. It also records how a proof agent developed
+the estimates and drafted the paper, a coordinating agent supplied constants and replayed the proof, and the
+submitting author authorized Lean4Human to archive the paper and source on Zenodo.
+   The proof then supplied tools for the first problem. The Hilbert–Schmidt identities in the second proof
+reappear verbatim and with credit in the solution to the first. For certain three-color games, they help prove
+that every finite-dimensional strategy can be beaten by another. Thus no such strategy attains the supremum
+of the winning probabilities. The same account submitted both proofs. Here the public record shows how
+a construction led to reusable code, whereas the bound on quantum noise shows how a partial result passed
+between contributors.
+
+
+4.2   Instrumented 33-Hour Research Trace
+To examine human steering bandwidth and early error elimination directly, we instrumented the AXIOM-Ω
+research line across 33 continuous hours on 19–20 November 2026 (Figure 3). Orchestration, exposition and
+cold snapshot review ran on Claude, while delegated derivations, adversarial checks and Lean 4 formalization
+ran on OpenAI Codex. The human researcher never micromanaged proof tactics: across the first 22 hours,
+31 brief messages (roughly 1,730 Chinese characters in total) steered the entire line. These comprised 15
+scientific intents spanning sharp targets and exploratory conceptual hunches, two strategic course corrections,
+four standing delegations, three resource caps, two release decisions and five progress checks.
+    Over those 33 hours, six kernel-verified Lean 4 units cleared all four anti-inflation admission gates, five
+of them completing within 1 h 08 min to 3 h 46 min of public preregistration (three by hour 22, or roughly
+ten human messages per accepted unit, and roughly five per unit across the full trace; public issue and proof-
+contribution links appear in Table 9). Across 37 delegated cross-family tasks (six early problem tasks and 31
+derivation modules, seven triggered by a coverage audit across 530 formal statements in 226 expository units),
+two companion monographs grew within four wall-clock hours from 52 and 48 pages to 270 and 192 pages
+(later reaching 284 and 195 pages), backed by 331 and 206 executable verification scripts and 2,352 example
+assertions. After two whole-paper adversarial review passes, referees reported zero remaining false theorems
+in the reviewed drafts.
+   The loop also filtered out substantial flawed material before it could harden into scientific slop. Fifty-two
+claims from source briefs, including conjectures proposed by the team itself, were refuted and preserved
+with explicit counterexamples, while 18 accepted bilingual exposition revisions (ten initial contributions with
+an 18-minute median review cycle, plus eight correction rounds carrying 87 refinements) kept the readable
+mathematics aligned with the formal ledger. Table 3 details representative catches across the separated review
+gates.
+
+
+
+
+                                                      11
+         Human messages
+
+                                            1           2       3                                      4                         5    6
+              Formal units
+
+
+       Exposition revisions
+
+
+            Review events
+
+                                                                                                           37 delegated tasks
+           Delegated tasks
+
+
+                              0             4               8         12            16            20       24            28          32
+                                                                             Elapsed time (hours)
+
+Figure 3: Five execution lanes over the 33-hour AXIOM-Ω trace. Red circles mark 31 human messages in the first 22
+hours. Six blue intervals run from formal-unit preregistration to merge; squares mark 18 accepted exposition revisions
+and diamonds mark recorded review events. The final lane contains 37 orange task markers (six early problem tasks
+and 31 derivation modules). Markers are displaced vertically to separate nearby recorded times; vertical position within
+a lane has no quantitative meaning. Formal-unit numbers 1–6 here enumerate the six accepted units, rather than the
+original task labels.
+
+Table 3: Representative mathematical defects and missed connections caught by separated review gates in the 33-hour
+AXIOM-Ω trace.
+
+Gate                              Mechanism                     Defect or opportunity caught                    Resolution
+Library-first search              Frozen-ledger query           Dimension theorem already formally              Imported directly
+                                                                verified
+Fresh-context referee             Cold snapshot review          Rigidity claim followed from Hurwitz;           Properly attributed;
+                                                                inputs misstated as outputs                     hypotheses restored
+Cross-family adversarial          Fresh Codex audit of          Two subtle logical gaps in roundness            Repaired and cross-verified
+review                            delegated proof               theorem (compact spheres in dim 1, 3, 7)        by Claude author & referee
+Derivation status ledger          Delegated module              52 source claims refuted, including team’s      Counterexamples and
+                                  checks                        own brief                                       repaired statements kept
+Author re-verification            Claude check of Codex         Fabricated citation and probability error       Corrected before integration
+                                  bundle                        (0.145 versus 0.165)
+Post-deposit formal               Formal statement audit        One implication frozen without converse or      Target amended; full
+review                                                          necessity examples                              equivalence frozen
+Whole-paper re-review             Readable-proof audit          Five claims backed only by library pointers     Four proofs extracted; two
+                                                                                                                prior settlements retrieved
+
+
+   When reviewers demanded self-contained prose proofs, translating frozen Lean declarations back into read-
+able mathematics retrieved two open-conjecture settlements proved in the ledger six weeks earlier: case (ii)
+of the weighted Böttcher–Wenzel conjecture (Mayumi–Kimura–Ohno–Chruściński, 2024) and width-three
+quantum max-flow/min-cut for the bridge tensor network (Gesmundo–Lysikov–Steffan, 2025, with pinned
+links in Table 9).
+
+
+4.3      Blinded Benchmark, Matched-Problem Control and Longitudinal Revisions
+Three-family external comparison (𝑁 = 30, 90 evaluations). The blinded benchmark evaluates 30 real
+public manuscripts equally divided among three cohorts (𝑛 = 10 per cohort): autonomous AI-only studies
+from ten distinct laboratories in alphaXiv/AgentAlphaXiv, contemporaneous human-only arXiv preprints
+across six specialist subject classes, and human-in-the-loop preprints from our programme (H+AI) matched to
+those six classes. External scholars coauthored nine of the ten H+AI preprints. OpenAI Codex (gpt-6.1-sol
+at xhigh), Anthropic Claude (claude-opus-5-5) and Google Gemini independently assigned six axis scores
+and a separate overall score to each blinded manuscript. The 90 evaluations show strong three-family rank
+concordance (Kendall 𝑊 = 0.828). Pairwise Spearman 𝜌 is 0.841 for Claude and Gemini, 0.769 for Codex
+
+
+                                                                        12
+and Gemini, and 0.614 for Codex and Claude (all 𝑝 ≤ 3.1 × 10−4 ).
+   Under every one of the three independent model families, human-in-the-loop collaborative preprints
+achieve the highest mean overall score (Table 4; Figure 4). Mean overall scores for collaboration reach
+8.25 ± 0.68 (Codex), 6.69 ± 0.71 (Claude) and 8.32 ± 0.56 (Gemini), compared with 6.96 ± 0.76, 5.69 ± 0.93
+and 5.83 ± 0.98 for autonomous AI-only studies and 7.22 ± 1.95, 6.23 ± 1.60 and 7.23 ± 2.36 for con-
+temporaneous human-only arXiv preprints (sample SDs across ten papers per cohort from the archived
+per-judge JSON scores). Collaborative manuscripts lead all six rubric axes under both Codex and Gemini
+and lead correctness (7.80 versus 6.82), verification grounding (7.34 versus 6.65), novelty and significance
+(5.79 versus 4.46) and literature attribution (6.90 versus 5.57) under Claude’s stricter calibration (where
+autonomous null-result studies score slightly higher only on conservative claim calibration and uniform prose
+polish). Consistent with the novelty and significance deficit reported in autonomous agent societies [2, 45],
+autonomous AI-only studies score lowest on novelty and significance under all three judges (5.84, 4.46 and
+5.15), trailing collaborative papers by 1.95, 1.33 and 2.67 points.
+    Against the autonomous AI-only cohort, collaboration lifts overall scores by +1.29 (Codex), +1.00 (Claude)
+and +2.49 (Gemini) points, winning 91/100, 71/100 and 98/100 cross-cohort pairwise comparisons (260 of
+300 pooled descriptive wins, or 86.7%, with four ties). Exact two-sided permutation tests over all 184,756
+assignments of the 20 manuscripts to two groups of ten yield 𝑝 = 0.0012 (Codex), 𝑝 = 0.0149 (Claude)
+and 𝑝 = 0.000032 (Gemini). Collaborative preprints also score above contemporaneous human-only arXiv
+preprints on average under all three judges (+1.03, +0.46 and +1.09; 𝑝 = 0.1525, 0.4321 and 0.2233), with
+category-matched head-to-head outcomes of 6–4 under Codex, 5–5 under Claude and 4–6 under Gemini
+across the ten matched pairs. The lowest collaborative overall scores are 7.3, 5.9 and 7.2 under Codex, Claude
+and Gemini, respectively. Two of the ten human-only preprints score at most 4.4 under every judge. All three
+judges questioned how a quantum physics preprint on singular potentials interpreted the bound-state spectrum,
+scoring it 4.4, 3.5 and 3.2. They also flagged a combinatorics preprint on operator splitting, scoring it 3.0, 3.5
+and 2.8. An exact computation archived in data/benchmark/external_flag_checks/ confirms the flaw
+in its central theorem. The single edge has two acyclic orientations. The antipode computed from the stated
+coproduct gives the edgeless term a coefficient of 2, while the theorem gives 1.
+   With those two preprints set aside, the eight human-only preprints have means and sample SDs of 8.10 ±
+0.57, 6.91 ± 0.80 and 8.29 ± 0.88 under Codex, Claude and Gemini, respectively. The collaborative scores
+(8.25 ± 0.68, 6.69 ± 0.71 and 8.32 ± 0.56) have comparable means and dispersion. The single human-only
+preprint with a Lean 4 formalization (2611.00153v1) ranks first in its cohort under Claude (8.0) and Gemini
+(9.2) and fourth under Codex (8.1).
+
+Deductive depth and machine-checked backing. Full-document structural extraction confirms that these
+blind judge margins reflect deep deductive grounding rather than surface polish (Table 4B). Across the ten
+autonomous AI-only studies (mean 12.2 pages, median 20 references, many citing unpublished internal agent
+notes), the entire cohort contains only a single theorem, lemma or proposition block and a single proof block
+combined, with zero formal or certified mathematical checks (0/10). The ten human-only arXiv preprints
+(mean 19.6 pages, median 20 references) contain 119 statement blocks and 84 proof blocks, with one paper
+(1/10, 2611.00153v1) carrying Lean 4 formalization. The ten collaborative preprints (mean 26.7 pages,
+median 17.5 pages, median 17.5 references) contain 165 statement blocks and 139 proof blocks, and all ten
+(10/10) carry explicit formal or certified verification spanning Lean 4 proofs, independently checked DRAT
+certificates, outward-rounded 192-bit Arb interval enclosures and exact polynomial, rational or exhaustive
+finite certificates (80 verification-related mentions versus 19 in human-only arXiv and three passing mentions
+in autonomous studies). All ten human-only preprints are externally authored, and no autonomous study lists
+an external academic coauthor.
+
+Three-arm matched-problem control (𝑛 = 6 domains, 18 manuscripts, 54 evaluations). Because the ex-
+ternal AgentAlphaXiv cohort in Table 4 serves as a cross-genre reference dominated by empirical machine-
+learning studies (one theorem block across ten papers), we conducted a matched-problem control covering
+all six specialist arXiv categories of our benchmark (quant-ph: 2611.15431v1; math.CO: 2610.24059v1;
+
+
+                                                       13
+Table 4: External three-cohort benchmark across three named model families and longitudinal revisions. A: six ten-
+point axis scores and a separate judge-assigned overall score (mean ± sample SD across ten manuscripts per cohort; 90
+blinded evaluations total; Kendall concordance 𝑊 = 0.828). B: full-document structure and verification counts (𝑛 = 10
+per cohort). C: separate, version-blinded public arXiv revision study (overall scores, changes and elapsed calendar days).
+AI: autonomous AgentAlphaXiv; H: contemporaneous human-only arXiv; H+AI: human-in-the-loop collaboration.
+                           A. Three-family blinded cohort scoring: 30 manuscripts, 90 evaluations (𝑛 = 10 per cohort)
+
+                                         Codex (gpt-6.1-sol)                    Claude (opus-5-5)                         Google Gemini
+Score                               AI           H           H+AI          AI            H          H+AI           AI            H             H+AI
+Correctness and rigor          7.94 ± 0.82 7.40 ± 2.13 8.66 ± 0.72 6.82 ± 0.26 6.85 ± 1.73 7.80 ± 0.57 6.57 ± 1.10 7.41 ± 2.49 8.93 ± 0.54
+Claim calibration              8.60 ± 1.10 7.75 ± 2.13 8.86 ± 0.85 8.10 ± 0.69 6.82 ± 1.99 7.89 ± 0.86 8.62 ± 0.45 7.57 ± 2.37 9.00 ± 0.52
+Verification grounding         7.57 ± 0.66 6.97 ± 1.92 8.48 ± 0.80 6.65 ± 0.49 5.99 ± 1.65 7.34 ± 1.06 7.23 ± 0.66 7.02 ± 2.34 8.88 ± 0.51
+Novelty and significance       5.84 ± 1.34 7.31 ± 1.55 7.79 ± 0.78 4.46 ± 1.23 5.75 ± 1.46 5.79 ± 0.95 5.15 ± 1.34 7.20 ± 2.31 7.82 ± 0.79
+Literature attribution         7.19 ± 1.61 7.91 ± 1.08 8.38 ± 0.88 5.57 ± 1.49 6.09 ± 1.61 6.90 ± 0.70 6.56 ± 1.91 7.84 ± 1.77 8.64 ± 0.33
+Clarity and exposition         8.33 ± 0.30 7.84 ± 1.15 8.48 ± 0.49 7.22 ± 0.30 6.83 ± 1.33 6.85 ± 0.79 7.62 ± 0.49 7.77 ± 1.73 8.49 ± 0.76
+Overall                        6.96 ± 0.76 7.22 ± 1.95 8.25 ± 0.68 5.69 ± 0.93 6.23 ± 1.60 6.69 ± 0.71 5.83 ± 0.98 7.23 ± 2.36 8.32 ± 0.56
+H+AI vs. AI (184,756 perm.)          91/100 wins; 𝑝 = 0.0012                  71/100 wins; 𝑝 = 0.0149               98/100 wins; 𝑝 = 0.000032
+
+                                    B. Full-document structure and verification artifacts (𝑛 = 10 per cohort)
+
+Metric                                                                                                             AI            H             H+AI
+Pages, mean (median)                                                                                           12.2 (11.5)   19.6 (18.5)     26.7 (17.5)
+Theorem / lemma / proposition blocks, total (mean)                                                               1 (0.1)     119 (11.9)      165 (16.5)
+Proof blocks, total (mean)                                                                                       1 (0.1)      84 (8.4)       139 (13.9)
+Papers reporting formal or certified checks                                                                       0/10          1/10           10/10
+Verification-related text mentions, total                                                                           3            19              80
+References, median                                                                                                 20            20             17.5
+Verification artifacts in H+AI span Lean 4 proofs, DRAT certificates, 192-bit Arb interval enclosures and exact polynomial, rational or exhaustive
+certificates across all ten manuscripts. The single formally verified human-only preprint (2611.00153v1, Lean 4) ranked highest in its cohort under
+Claude (8.0) and Gemini (9.2) and fourth under Codex (8.1).
+
+                                              C. Longitudinal external collaboration: public v1→vK
+
+                                                                                                                   Judge 1                 Judge 2
+arXiv ID and versions                                                                                  Days    v1 → vK       Δ       v1 → vK          Δ
+2610.05623 v1→v2                                                                                        30    3.8 → 8.0 +4.2 4.7 → 8.9               +4.2
+2609.09753 v1→v3                                                                                        41    6.6 → 8.0 +1.4 5.6 → 8.5               +2.9
+2609.25128 v1→v4                                                                                        20    5.9 → 7.0 +1.1 6.4 → 8.5               +2.1
+2610.18816 v1→v2                                                                                         2    8.2 → 8.2 0.0 8.7 → 8.5                −0.2
+2610.39941 v1→v2                                                                                        12    7.2 → 7.2 0.0 8.0 → 8.1                +0.1
+The final two rows are minor-edit negative controls. Panels A and C use separate scoring contexts; their absolute scores are not interchangeable.
+
+
+math.NT: 2610.29608v1; cs.IT: 2611.01064v1; math.GR: 2610.20329v1; cs.FL: 2610.39941v2). For
+each flagship problem, we formulated a neutral originating literature problem statement containing only pre-
+existing definitions and open questions, and generated two strictly isolated offline autonomous baselines using
+the same frontier model and reasoning setting (gpt-6.1-sol, high): AI-only prose (read-only, no code ex-
+ecution, zero human steering) and AI-only + Python execution (empty isolated sandbox with local Python 3
+computation allowed, still with zero human steering, zero anti-inflation formal gates and zero scholarly di-
+alogue). All 18 manuscripts (six per arm) were identically sanitized and randomized (seed 2026112902).
+We assessed them against pre-specified checkpoints, three main results of each corresponding collaborative
+preprint fixed in the experiment script before the autonomous runs. A Codex auditor (gpt-6.1-sol, high)
+scored the blinded manuscripts against this list. All three model families also assigned blind scores on the six
+axes and overall rubric in Table 4 (54 evaluations, Kendall concordance 𝑊 = 0.968 overall and 𝑊 = 0.847 on
+the literature-excluded five-axis technical mean Tech-5, Table 5).
+   The collaborative arm defines the checkpoint reference (18/18), so the checkpoint comparison measures the
+contribution of execution across the two autonomous arms. Adding isolated Python execution to the identical
+model lifts checkpoint resolution from 13/18 (4/6 problems fully solved, with subentropy subadditivity and
+Petersen zero-forcing stabilization unresolved) to 18/18 (6/6), raising mean blind scores under every judge
+(+0.58 Codex, +0.62 Claude and +1.02 Gemini overall). After autonomous AI+execution clears all 18 check-
+points, human-in-the-loop collaboration wins under both cross-family referees on all six problems. Overall
+means climb from 6.87 to 8.22 (Codex; 5/6 wins, 1 tie, 𝑝 = 0.0625), from 5.62 to 7.25 (Claude; 6/6 wins,
+𝑝 = 0.03125) and from 6.55 to 8.77 (Gemini; 6/6 wins, 𝑝 = 0.03125). Because offline autonomous baselines
+
+                                                                         14
+    a Overall scores across three independent model families (𝑛 = 10 per cohort)
+               Codex (gpt-6.1-sol)                         Claude (opus-5-5)                          Google Gemini
+
+     10
+
+
+      8
+
+
+      6
+
+
+      4
+
+
+      2
+
+
+      0
+              AI        Human       H+AI                AI        Human        H+AI              AI          Human    H+AI
+
+    b Cohort means on the six rubric axes
+           Rigor
+
+      Calibration
+      Grounding
+          Novelty
+
+      Attribution
+          Clarity
+
+                    0   2       4    6     8   10      0      2        4   6     8    10    0     2      4      6     8     10
+
+            Autonomous AI-only (n=10)               Human-only arXiv (n=10)                Human-in-the-loop arXiv (n=10)
+
+Figure 4: Three-cohort external benchmark across three independent model families (𝑁 = 30 public manuscripts, 90
+blinded evaluations). Panel a displays every overall score alongside cohort means (thick crossbars) and sample SDs
+(capped bars) on the full 0–10 scale. Two human-only preprints score at most 4.4 under every judge, while the lowest
+collaborative scores are 7.3, 5.9 and 7.2 under Codex, Claude and Gemini, respectively. Panel b shows cohort means
+on each rubric axis. Three-family rank concordance across all 30 manuscripts is Kendall 𝑊 = 0.828. Exact values and
+permutation tests appear in Table 4.
+
+lacked bibliographic retrieval, we explicitly evaluated the literature-excluded five-axis technical mean (Tech-5:
+rigor, calibration, grounding, novelty and clarity). Under both independent cross-family judges, H+AI still
+wins 6/6 head-to-head pairings against AI-only prose (+1.40 Claude, +1.36 Gemini; both 𝑝 = 0.03125) and
+6/6 against AI-only+execution (+0.72 Claude, +0.80 Gemini; both 𝑝 = 0.03125), reflecting deeper structural
+theorems, formal Lean 4 or DRAT certification and elimination of localized proof slips (such as an orbit-
+swap gap and vacuous branches caught in autonomous drafts). Codex, whose model family authored the
+autonomous arms, scores a smaller H+AI versus AI+exec margin on Tech-5 (+0.18, 5/6 wins, 𝑝 = 0.28125).
+This difference motivates the independent cross-family review in Box 3.
+
+Longitudinal external arXiv revisions. To track how scores change across public revisions, we conducted
+a separate version-blinded paired evaluation across five public multi-version arXiv trajectories (v1 → v𝐾;
+Table 4C), drawn from a ten-pair revision study whose five internal drafts are omitted to keep the evaluation
+strictly external. Version order was hidden via counterbalanced A/B randomization (seed 20261126), headers
+and dates were stripped, texts were capped at 36,000 characters, and two blind cross-family referees scored
+each version independently without the key.
+   The clearest inflection occurs in 2610.05623v1 (4 October) to 2610.05623v2 (3 November), where a
+solo physicist’s preprint entered collaboration and became a coauthored manuscript within 30 days. Both
+judges independently record +4.2 overall and +5.2 correctness gains (rising from 3.8 to 8.0 and 4.7 to 8.9
+
+
+                                                                  15
+Table 5: Three-arm matched-problem control across all six specialist arXiv categories (quant-ph, math.CO, math.NT,
+cs.IT, math.GR, cs.FL; 𝑛 = 6 problems, 18 anonymized manuscripts, 54 three-family blind evaluations). Offline
+autonomous arms hold the model (gpt-6.1-sol, high) fixed to measure the contribution of local Python execution. The
+H+AI arm consists of the finished programme-workflow preprints. Tie-corrected overall concordance is Kendall 𝑊 =
+0.968; literature-excluded five-axis technical mean (Tech-5: rigor, calibration, grounding, novelty, clarity) concordance
+is 𝑊 = 0.847. Exact two-sided paired sign-flip permutation tests use all 26 = 64 assignments.
+            A. Pre-specified mathematical checkpoints and three-family blind scoring (mean ± SD across six matched problems)
+
+                                                Checkpoints     Codex (gpt-6.1-sol)           Claude (opus-5-5)              Google Gemini
+Workflow arm                                       (of 18)       Overall       Tech-5        Overall        Tech-5        Overall       Tech-5
+AI-only prose (gpt-6.1-sol)                      13/18 (4/6)   6.28 ± 0.82   8.18 ± 0.20   5.00 ± 0.72   6.28 ± 0.50    5.53 ± 1.09   7.57 ± 0.46
+AI-only + Python exec (gpt-6.1-sol)              18/18 (6/6)   6.87 ± 1.04   8.32 ± 0.38   5.62 ± 0.58   6.96 ± 0.41    6.55 ± 1.00   8.13 ± 0.53
+H+AI collaboration (matched arXiv)               18/18 (6/6)   8.22 ± 0.46   8.50 ± 0.36   7.25 ± 0.64   7.68 ± 0.46    8.77 ± 0.23   8.93 ± 0.19
+H+AI vs. AI-only prose (wins; paired 𝑝)               –        6/6; 0.03125 4/6; 0.1875 6/6; 0.03125 6/6; 0.03125 6/6; 0.03125 6/6; 0.03125
+H+AI vs. AI-only + exec (wins; paired 𝑝)              –         5/6; 0.0625 5/6; 0.28125 6/6; 0.03125 6/6; 0.03125 6/6; 0.03125 6/6; 0.03125
+Codex (gpt-6.1-sol, high) scores three pre-specified main-result checkpoints per problem against the collaborative reference (18/18); parentheses
+count full resolutions. Autonomous arms operated offline without bibliographic retrieval; Tech-5 excludes literature attribution completely. Codex,
+whose model family authored the autonomous arms, gives a smaller Tech-5 margin (+0.18 versus AI+exec) relative to the two independent cross-
+family referees Claude (+0.72, 6/6 wins, 𝑝 = 0.03125) and Gemini (+0.80, 6/6 wins, 𝑝 = 0.03125).
+
+
+overall), pinpointing the same mathematical repairs: a missing factor of two in Wigner inversion and contra-
+dictory vacuum coherence prefactors (four versus two), alongside expanded positivity, complete inertia and
+convergence theorems (pages rising from 10 to 15, theorem blocks from 1 to 4, proof blocks from 2 to 4 and
+references from 41 to 51). Substantive collaborative revisions in 2609.09753v1→2609.09753v3 (41 days,
+9 September–20 October) and 2609.25128v1→2609.25128v4 (20 days, 20 September–10 October) simi-
+larly lift overall scores by +1.4/+2.9 (pages 9 → 15, statements 15 → 20, proofs 10 → 16) and +1.1/+2.1
+(pages 13 → 19, statements 18 → 30, proofs 14 → 26). By contrast, two minor-edit controls, 2610.18816v2
+(two days, moving an inline Hahn–Banach step to an appendix citation) and 2610.39941v2 (12 days, clari-
+fying a definition before use), produce near-zero deltas (0.0/−0.2 and 0.0/+0.1), confirming that the largest
+gains accompany substantive mathematical repairs.
+
+Sampling, blinding and reproducibility protocol. The autonomous AI-only cohort comprises ten studies
+drawn deterministically from the 881 eligible studies in alphaXiv/AgentAlphaXiv [2] by ranking mathe-
+matical and theoretical keyword coverage without consulting referee scores and selecting the top ten from
+distinct laboratories (Labs 1, 2, 5, 7, 8, 11, 12, 13, 14 and 18). The collaborative cohort comprises ten
+October–November 2026 specialist-category preprints (excluding general mathematics math.GM) spanning
+six primary classes (quant-ph ×3, math.CO ×3, math.NT, cs.IT, math.GR and cs.FL). Contemporaneous
+human-only comparators are the first eligible non-collaborator regular research preprints returned in ascending
+arXiv listing order from October–November 2026 in the exact same six primary classes. Appendix A lists the
+cohort identities, and the archived benchmark manifest (data/benchmark/ext_n30_ground_truth.json)
+supplies the PDF digests. All 30 extracted texts were randomized under fixed seeds (20261127 for ext_01–
+ext_15; 2026112702 for ext_16–ext_30), stripped of authors, affiliations, running headers, address footers,
+arXiv stamps, URLs, emails, platform names and agent tags, and capped at 36,000 characters with an explicit
+truncation marker where needed. The archived Gemini responses carry no version identifier. The selection,
+blinding, scoring and permutation-test scripts and judge responses are archived in scripts/benchmark/ and
+data/benchmark/.
+
+
+4.4     Ablations and Admission-Gate Audit
+Controlled statement-level ablation of false positives and recall. To isolate the causal effect of enforcing
+an executable obligation threshold [58], we assembled a strictly blinded 20-claim evaluation set drawn directly
+from our published arXiv corpus (seed 2026112703; Table 6A). Ten propositions represent genuine mathemat-
+ical flaws or refuted conjectures encountered in that corpus (each independently verified by exact deterministic
+counterexample, spanning Wigner normalization, subentropy strong subadditivity, tree sub-quorum coloring,
+two-insertion uniqueness, residue-coset centering, graph-square well-coveredness, generalized Petersen zero-
+
+
+                                                                       16
+forcing thresholds, generalized Bures–Wasserstein data processing, Cayley Cartesian squares and Horodecki
+PPT realignment). Ten matched propositions represent genuine theorems proved in the exact same preprints.
+   Under standard prose-only peer review (no code execution, matched medium reasoning effort), both frontier
+models catch all ten flaws (100% recall) but generate substantial false-positive “review slop” against genuine
+theorems: Anthropic Claude (claude-opus-5-5) falsely flags 2/10 valid theorems (20% false-positive rate;
+83.3% precision; 90.9% F1), while OpenAI Codex (gpt-6.1-sol) falsely flags 3/10 valid theorems (30%
+FPR; 76.9% precision; 87.0% F1). The cross-family prose union flags 3/10 valid theorems (30% FPR). The
+prose intersection requires both models to flag the claim and yields 2/10 false positives (20% FPR). Both
+models flagged the same two valid theorems on newly resolved open problems, alternating-word two-deletion
+entropy optimality (2611.01064v1) and subentropy subadditivity (2611.15431v1), illustrating correlated
+pretraining skepticism on genuinely novel theorems.
+   The statement-level gate admits an objection only when an executed script exhibits a witness satisfying
+every hypothesis and violating the conclusion, and yields 0/10 false positives (exact one-sided 95% Clopper–
+Pearson upper bound 25.9%) versus 3/10 for the prose union (two-sided Fisher 𝑝 = 0.2105; three prose-only
+and zero gate-only false positives, two-sided exact McNemar 𝑝 = 0.25). The gate recalls 9/10 false statements,
+raises precision from 76.9% to 100.0% and F1 from 87.0% to 94.7%, and reaches 95.0% accuracy, with two-
+sided Fisher tests of verdict association with ground truth yielding 𝑝 = 0.003096 for the prose union and
+𝑝 = 0.000119 for the gate. Codex (gpt-6.1-sol, medium reasoning) wrote the verification scripts, which
+the harness ran in separate Python subprocesses.
+    On the three theorems falsely rejected in prose, the scripts found zero violations across 104,352 binary
+words checked with exact arithmetic, 9,882 density matrices evaluated at 80-digit precision and 230,316 states
+in the hypercube coloring repair search. Across the ten false statements, the gate produced executable exact
+rational or integer counterexamples for 9/10 (90.0% recall). On the tenth (ab_17, Wigner normalization),
+the generated symbolic script computed the exact 1/2 discrepancy before halting on a strict Python is True
+versus SymPy boolean type assertion. The zero-intervention execution recorded that error as a miss.
+
+Three-stratum proof-soundness ablation (𝑁 = 30): Lean 4 proof-step obligation gate. A statement-
+level counterexample gate has a clear structural boundary: when a stated theorem is true yet its proof relies
+on a fatal false intermediate implication, no counterexample to the theorem statement exists. To test this fail-
+ure mode directly, we expanded the blinded mechanistic suite to 30 submissions across three balanced strata
+(𝑛 = 10 each; seed 20261129; Table 6B): the 10 false statements, 10 true theorems paired with subtle fatal
+proof gaps drawn from the same corpus domains (such as dropping commutativity for matrix products, as-
+suming composite odd involutions must equal −1, or inferring bipartiteness from 𝑛-regularity on 2𝑛 vertices),
+and 10 audited self-contained sound proofs. Notably, auditing the compressed proof summaries of an earlier
+draft in Panel A with our Tier-2 Lean 4 gate first surfaced a genuine mathematical slip in an over-compressed
+majorization paraphrase of valid_03 (for which Lean 4 independently compiled a zero-sorry counterex-
+ample at length six, archived in data/benchmark/v1_paraphrase_audit/), underscoring why informal
+paraphrases cannot substitute for machine-checked proofs; replacing four over-compressed summaries with
+self-contained proofs yielded the audited sound-proof stratum.
+   Under blinded evaluation (Table 6B), Tier-1 Python statement search catches 9/10 false statements and
+0/10 buggy proofs, with 0/10 false positives on sound proofs (63.3% accuracy, Fisher 𝑝 = 0.0134 for verdict
+association with ground truth). The Tier-2 standalone Lean 4 gate requests a verbatim quote of the load-bearing
+step, checks the quote against the proof, and requires a self-contained Lean 4 countermodel with zero sorry,
+zero native_decide and standard axioms only. It catches 10/10 false statements and 10/10 buggy proofs,
+with 0/10 false positives on sound proofs. Both prose arms and the Lean 4 gate achieve 100.0% accuracy and
+the same Fisher 𝑝 = 3.33×10−8 for association with ground truth. The Lean 4 gate backs 20/20 rejections with
+kernel-checked witnesses (data/benchmark/arm5_lean_witnesses/), versus 0/20 for each prose arm. In
+Panel A the prose models jointly flag 2/10 valid statements.
+
+Stratified public admission-gate and declaration-level reuse audit. We audited trureturing via GitHub
+GraphQL on 28 November 2026 and examined the pinned Lean source tree (Table 6C). Across 25,375 com-
+
+
+                                                      17
+Table 6: Two-tier mechanistic ablations of review obligations and stratified public admission-gate audit. A: blinded
+statement-level evaluation on 20 novel research propositions from our arXiv corpus (10 false statements, 10 valid theo-
+rems). B: blinded three-stratum proof-soundness evaluation (𝑁 = 30: 10 false statements, 10 true theorems with fatal in-
+termediate proof gaps, and 10 audited self-contained sound proofs), separating Tier-1 Python statement-counterexample
+search from the Tier-2 standalone Lean 4 kernel proof-step obligation gate. C: complete closed-PR taxonomy, longitu-
+dinal gate evolution and declaration-level formal reuse audit of the-omega-institute/trureturing (snapshot 28 November
+2026). Fisher 𝑝 in A and B is the two-sided test of association between the arm verdicts and ground truth.
+                       A. Statement-level ablation on 20 novel research claims: prose review versus counterexample gate
+
+Review configuration                                                                   Recall          FPR       Precision     F1      Acc.     Fisher 𝑝
+Single-family prose (claude-opus-5-5)                                               10/10 (100%)    2/10 (20%) 83.3% 90.9%            90.0% 0.0007
+Single-family prose (gpt-6.1-sol)                                                   10/10 (100%)    3/10 (30%) 76.9% 87.0%            85.0% 0.0031
+Cross-family prose union (Claude ∨ Codex)                                           10/10 (100%)    3/10 (30%) 76.9% 87.0%            85.0% 0.0031
+Cross-family prose intersection (Claude ∧ Codex)                                    10/10 (100%)    2/10 (20%) 83.3% 90.9%            90.0% 0.0007
+Executable counterexample gate (standalone)                                          9/10 (90%)     0/10 (0%) 100.0% 94.7%            95.0% 0.000119
+Prose union + executable obligation gate                                             9/10 (90%)     0/10 (0%) 100.0% 94.7%            95.0% 0.000119
+
+           B. Three-stratum proof-soundness ablation (𝑁 = 30): statement counterexamples versus Lean 4 proof-step kernel gate
+
+Review configuration                                                       False stmt Buggy proof Sound FP          Acc.     Executed wit.     Fisher 𝑝
+Single-family prose (claude-opus-5-5)                                       10/10         10/10         0/10      100.0%     0/20             3.33 × 10−8
+Single-family prose (gpt-6.1-sol)                                           10/10         10/10         0/10      100.0%     0/20             3.33 × 10−8
+Tier-1 Python statement-counterexample gate                                 9/10           0/10         0/10       63.3%   9/20 (Py)            0.0134
+Tier-2 Lean 4 kernel proof-step gate                                        10/10         10/10         0/10      100.0% 20/20 (Lean)         3.33 × 10−8
+Two-stage gate (Python ∨ Lean 4 kernel)                                     10/10         10/10         0/10      100.0% 20/20 (Lean)         3.33 × 10−8
+Panel A miss (ab_17) computed the 1/2 discrepancy before a SymPy boolean assertion error. In Panel B, each prose arm and the Lean 4 gate have
+identical verdicts. The Lean 4 gate backs 20/20 rejections with standalone kernel-checked witnesses (zero sorry, zero native_decide, standard
+axioms only). Auditing the compressed proof summaries of an earlier draft in Panel A also surfaced a genuine Lean 4 counterexample to an over-
+compressed majorization paraphrase in valid_03 (archived separately).
+
+                 C. Stratified public admission-gate and declaration-level reuse audit (the-omega-institute/trureturing)
+
+Audit dimension                                           Measured value                        Operational interpretation
+All-time completed PRs / issues                           25,375 / 9,976                        23,351 merged (92.0%); 2,024 closed unmerged
+                                                                                                (8.0%); 4,126 issues closed
+Closed-PR formal vs. infra split                          1,247 / 777                           61.6% formal Lean PRs (median 3 commits, 760 lines)
+                                                                                                vs. 38.4% infra/docs
+Closed formal-PR taxonomy                                 1,125/1,247 (90.2%)                   Anti-inflation/dup/superseded 57.5% (717); Lean/CI
+                                                                                                failure 21.2% (264); math refutation/obstacle 11.5%
+                                                                                                (144); 50.1% red CI
+Gate rollout shift (Aug→Sep 2026)                         5.2% → 12.1% closed                   Escape-witness mentions rose 4.65-fold (11.8% to
+                                                                                                55.0%)
+Monthly sample of merged PRs                              94.5% formal in Nov                   Formal merges with more than one commit fell from
+                                                                                                98.0% in Jul to 36.0% in Nov. Issue-link signals rose
+                                                                                                from 51.6% to 70.5%–74.7%.
+Declaration-level formal reuse                            25,887/30,128 (85.9%)                 Across 20,674 Lean modules (0 sorry in frozen
+                                                                                                layers), 12,527 modules are directly
+                                                                                                declaration-referenced downstream (851 hubs by ≥ 5
+                                                                                                modules, max 211)
+Panel C identifies formal PRs by Lean/formal-source paths. If paths are unavailable, formal classification excludes infrastructure title patterns. Closure
+classes apply priority-ordered keyword rules to titles, bodies, comments and reviews together with last-commit CI status. Issue-link signals use closing-
+issue references or issue-number and preregistration patterns in titles/bodies; escape-witness mentions match escape, non-binding or witness there.
+Monthly commit measures are shares of sampled formal merges with more than one commit; the separate recent sample uses all its merged PRs. Reuse
+is a lexical match for imported declaration names in the importing source.
+
+
+pleted pull requests, 23,351 merged (92.0%) and 2,024 closed unmerged (8.0%). The repository had 9,976
+public issues, of which 4,126 were closed. Rule-based classification (defined in the table note) identifies 1,247
+formal PRs among all 2,024 closed-unmerged PRs (61.6%, median three commits and 760 added lines) and
+777 infrastructure, tooling or documentation PRs (38.4%).
+    Among the 1,247 closed formal PRs, 625 (50.1%) had failing CI status, and 1,125 (90.2%) fall into three
+substantive categories: anti-inflation, duplicate or superseded closure (717, 57.5%), Lean 4/CI verification
+failure (264, 21.2%) and mathematical refutation or named obstacle (144, 11.5%). The remaining classifica-
+tions are merge conflict or branch cleanup (48, 3.8%), otherwise unexplained closure after green checks (67,
+5.4%) and unclassified or abandoned (7, 0.6%).
+  For July–November 2026, the audit counts completed PRs and samples 200 merged PRs per creation month.
+Around the September rollout of the four anti-inflation gates, the unmerged closure rate rose from 5.2% in
+
+
+                                                                           18
+August to 12.1% in September. Among sampled formal merges, escape-witness mentions rose 4.65-fold from
+11.8% in August to 55.0% in September and were 54.2% in October. Issue-link signals rose from 51.6%
+to 70.5%–74.7% across September–November, and the formal share of sampled merges reached 94.5% in
+November. The share of sampled formal merges with more than one commit fell from 98.0% in July to 36.0%
+in November. Across all 935 merged PRs in the separate 22–27 November sample, 557 (59.6%) had more than
+one commit. Finally, because module-level imports can include unused type interfaces, we audited the pinned
+Lean source tree (commit b4833c0, 20,674 Lean modules, zero sorry in all frozen layers): 25,887 of 30,128
+internal module import edges (85.9%) carry direct declaration-name references in the importing source, with
+12,527 modules directly declaration-referenced by at least one downstream module, 4,780 by two or more,
+and 851 core hub modules directly referenced by five or more downstream modules (up to 211 dependents
+for the top statistical-mechanics transfer hub). This measures reuse along internal module dependencies. The
+cases in Section 4.1.1 trace a different relation, namely an explicit reference to an earlier argument or proof.
+
+
+5     Discussion, Future Outlook, Limitations and Conclusion
+Scientific progress in the era of proof abundance depends directly on workflow architecture. When au-
+tonomous agents operate without human framing or formal grounding, novelty declines, overclaiming rises
+and prose referees overlook fatal defects while generating costly false positives [2, 42, 45, 58]. Conversely,
+when human researchers retain scientific direction and proof judgment while an open, model-agnostic harness
+orchestrates derivation, counterexample search, cold cross-family critique, executable review obligations
+and Lean 4 admission gates, collaborative manuscripts outperform autonomous AI-only studies under every
+tested frontier model family, match the other eight human-only preprints in mean and dispersion, with no
+low-scoring tail, and bring living scholars directly into checking proofs and repairing subtle gaps.
+   Human involvement remains foundational even as reasoning models advance. As Terence Tao emphasizes
+in distinguishing proof generation from proof digestion [60], a theorem enriches science only when living
+researchers understand why it holds, pass the chalkboard test of explaining its conceptual mechanism and see
+which frontier opens next. Of the programme’s 20 public arXiv preprints, 19 were coauthored with external
+scholars and one was published by the team after external confirmation. 380 scholars returned positive as-
+sessments and 223 entered collaboration or research exchange. The repository audit classified 1,247 of 2,024
+closed-unmerged PRs as formal Lean PRs. The 33-hour research trace recorded 52 early refutations. Dele-
+gating formal search and routine checks frees scholars to focus on scientific vision, conceptual structure and
+taste. Table 7 distills eight transferable design principles.
+
+               Table 7: Eight transferable design principles for human-in-the-loop automated discovery.
+
+Principle                                 Practical role in the research loop
+1. Keep humans in charge of direction     Retain human authority over questions (conjectures or intuitions), pivots and
+                                          authorship.
+2. Separate validity from substance       Pair kernel proofs with preregistration, library reuse and anti-inflation escape checks.
+3. Store authoritative state externally   Keep objectives, snapshots, queues and gate records outside transient agent contexts.
+4. Isolate authoring from critique        Review frozen snapshots cold across model families and recheck before integration.
+5. Preserve refutations as evidence       Retain counterexamples, repairs and open obstacles so failed leads never recur.
+6. Bind formal proofs to readable prose   Verify definition bridges and route manuscript disputes back to executable targets.
+7. Enforce bounded execution              Scope credentials and sandboxes so agents never assume publication authority.
+8. Close the loop with living scholars    Share readable proofs and formal links with experts to drive digestion and joint work.
+
+
+
+
+5.1    Future Outlook
+Four structural shifts emerge from pairing human scientific direction with verification-centered automation.
+First, an open verification commons independent of any single model provider can convert proof abundance
+into durable public infrastructure rather than opaque code dumps: interoperable statement identities, pinned
+formal libraries and readable bilingual exposition ensure that verified discoveries outlive any individual model
+family or laboratory.
+
+                                                            19
+   Second, executable peer review offers a practical resolution to the asymmetric review crisis identified by
+Sun et al. [58]. By requiring contested mathematical objections to compile into executable Lean 4 targets, finite
+certificates or exact computational counterexamples, peer review enforces an objective obligation threshold
+that filters out ungrounded review slop and converts settled disputes into reusable library theorems.
+   Third, recurring faculty reports of compressing months or an academic year of solo exploratory derivation
+into a single week point toward a “year-in-a-week” collaborative rhythm across mathematics, quantum infor-
+mation, mathematical physics, theoretical computer science, algorithm design, economic theory and verified
+hardware or software. Within that rhythm, scholars test bold intuitions rapidly, refute false leads within hours
+and devote their creative energy to conceptual insight, proof checking and steering the next frontier.
+   Fourth, verification-centered human-in-the-loop research reaches beyond mathematics to any domain
+whose arguments rest on explicit definitions and deductive consequence. Formal proof kernels do not
+adjudicate empirical measurements, yet across formal philosophy, legal and normative logic, economic
+theory and verified systems engineering, they can test exact logical entailment: clarifying which conclusions
+genuinely follow from stated premises, exposing hidden assumptions and constructing countermodels to
+flawed chains of reasoning. Extending the same supervisory architecture into the empirical sciences replaces
+formal proof kernels with executable experimental protocols, calibrated instrumentation and independent
+laboratory replication, preserving the identical division between human scientific judgment and non-circular
+verification.
+
+
+5.2   Limitations
+The programme ran without a randomized no-gate control arm. The three model judges can share correlated
+judgments, and the permutation tests are exploratory. The matched-problem checkpoints were pre-specified
+and model-scored, and the autonomous runs were single-pass. The ablation items come from the programme’s
+own corpus. Engagement and coauthorship are observational.
+
+
+5.3   Conclusion
+Human researchers choose the questions, judge the arguments and decide what to publish. AI agents can keep
+testing conjectures and searching for counterexamples while Lean checks the resulting formal proofs. The
+value of keeping this work open begins before a complete proof exists. A bound can tell another researcher
+exactly which case to try. A construction proposed for one problem can yield a proof for another and return
+as code that helps settle the first. Preserving those steps alongside the verified results lets the next contributor
+see both what we know and where to begin.
+
+
+
+
+                                                        20
+A     Programme Scope and Reproducibility Records
+Table 8 defines the programme-wide scale measures cited in Section 4.1. The case-study events occurred on
+19–20 November 2026. Each row measures a distinct research object. Table 9 lists public reproducibility
+sources, pinned revisions and archived scripts; repository namespaces identify public code locations rather
+than author affiliations.
+Table 8: Programme scope and snapshot dates. The formal-base measures are from 26 November 2026, the PR and
+reuse audits from 27–28 November 2026, and the scholar-engagement snapshot from 3 December 2026. The public
+preprint inventory was verified on 2 December 2026 and confirmed unchanged on 3 December 2026.
+
+Research dimension             Measured scale                                 Measurement definition
+Formal knowledge base          16,966 frozen Lean 4 modules; 24,810           Frozen declaration collections and Lean 4 source files
+                               Lean 4 source files
+Verified dependency graph      18,367 nodes; 27,691 directed edges            Verified mathematical units and recorded dependency
+                                                                              relations
+Resolved literature problems   2,248 of 2,273 indexed problem records         Source-linked problems indexed as formally resolved;
+                                                                              mathematical scope follows each source statement
+Public admission-gate and      25,375 completed PRs (23,351 merged;           Complete closed-PR formal taxonomy, Jul–Nov
+reuse audit                    2,024 closed: 1,247 formal, 777 infra);        monthly gate evolution and pinned-tree
+                               20,674 Lean modules (85.9%                     declaration-level reuse audit (Table 6C)
+                               decl-referenced edges)
+Internal claim-review and      212 drafts; 1,480 statements; 211 drafts       Drafts, registered claims, source-linked drafts and
+formal-target pipeline         linked to Lean 4 sources; 7 curated            selected formal propositions
+                               executable targets
+External scholarly             509 replies from 1,066 scholars contacted      Counts are of unique scholars. Collaboration or
+engagement                     (47.7%). 380 positive assessments. 70          research exchange involved 223 scholars across 230
+                               opt-outs honoured (6.6%).                      threads, including 32 joint-paper collaborations; their
+                                                                              institutional e-mail domains identify 38 countries and
+                                                                              regions. Of the 380 scholars who gave positive
+                                                                              assessments, 152 confirmed in writing that the result
+                                                                              was correct. Suggestions or research directions came
+                                                                              from 136 scholars.
+Public arXiv preprints         20 preprints (19 coauthored with external      Version-identified public outputs in Table 10
+                               scholars and one published by the team after
+                               external confirmation)
+External and                   30 external manuscripts (90 evals) + 6         Three-cohort external comparison (Table 4) and
+matched-problem                matched problems / 18 manuscripts (54          three-arm matched-problem control with
+benchmarks                     evals; 𝑊 = 0.968)                              model-scored pre-specified checkpoints (Table 5)
+
+
+
+
+                                                               21
+                                    Table 9: Public scientific reproducibility records.
+
+Scientific source                Version and reproduction scope
+Formal verification repository the-omega-institute/trureturing, revision 99c5f79. Frozen Lean 4 modules, problem records
+                               and formal admission registrations. Escape-witness definitions are pinned at the c382bd13
+                               source revision. Public PR gate and reuse audits queried 27–28 November 2026
+                               (data/benchmark/exp3_trureturing_audit.json,
+                               data/benchmark/exp3_deep_audit.json, pinned Lean tree b4833c0). Formal PRs match
+                               Lean/formal-source paths. If paths are unavailable, formal classification excludes PRs
+                               matching infrastructure title patterns. Closed PRs are classified by priority-ordered keyword
+                               rules on titles, bodies, comments and reviews and last-commit CI status. Issue-link signals use
+                               closing-issue references or issue-number and preregistration patterns in titles/bodies.
+                               Escape-witness mentions match escape, non-binding or witness there. Monthly commit
+                               measures are shares of sampled formal merges with more than one commit, with the recent
+                               separate sample using all its merged PRs. Reuse is a lexical match for imported declaration
+                               names in the importing source.
+Six case-study formal units    Preregistration issues 31739, 31839, 31913, 32083, 32404, 32465; corresponding merged proof
+                               contributions 31765, 31864, 31928, 32093, 32449, 32477. Proof-admission follow-up: 32533.
+Earlier conjecture settlements Weighted Böttcher–Wenzel case (ii): issue 13715, proof contribution 14172. Bridge tensor
+                               network, width three: issue 14652, proof contribution 14787.
+Autonomous external cohort     alphaXiv/AgentAlphaXiv, 881 eligible studies. Top ten keyword-ranked studies from distinct
+(𝑛 = 10)                       laboratories: 01a145e3-610 (Lab 2), 01a16e97-244 (Lab 5), 01a097ed-5c1 (Lab 1),
+                               01a174cd-9eb (Lab 8), 01a17a7e-3d3 (Lab 7), 01a18d0f-5a5 (Lab 12), 01a18d5c-ae5
+                               (Lab 13), 01a18ed0-e4f (Lab 11), 01a19561-135 (Lab 18), 01a1980a-8b3 (Lab 14). All
+                               selection, blinding and scoring scripts are archived in scripts/benchmark/.
+Category-matched arXiv pairs Human-only / collaborative: quant-ph: 2610.21044v1 / 2610.05623v2, 2611.00144v1 /
+(𝑛 = 10)                       2611.04568v1, 2611.00201v1 / 2611.15431v1; math.CO: 2610.21036v1 /
+                               2610.24059v1, 2611.00126v1 / 2611.03956v1, 2611.00145v1 / 2611.21657v1;
+                               math.NT: 2610.21052v1 / 2610.29608v1; cs.IT: 2610.21068v1 / 2611.01064v1;
+                               math.GR: 2610.21600v2 / 2610.20329v1; cs.FL: 2611.00153v1 / 2610.39941v2.
+Longitudinal arXiv records     2610.05623v1→2610.05623v2 (30 days); 2609.09753v1→2609.09753v3 (41 days);
+                               2609.25128v1→2609.25128v4 (20 days); 2610.18816v1→2610.18816v2 (2 days);
+                               2610.39941v1→2610.39941v2 (12 days). Table 4C gives the separate version-blinded
+                               scores.
+Matched-problem control        Six specialist problems (mp_01–mp_06), 18 anonymized manuscripts (AI-only prose,
+(𝑛 = 6)                        AI-only+Python exec, H+AI), 18 pre-specified checkpoint audits (gpt-6.1-sol, high) and 54
+                               three-family blind evaluations archived under data/benchmark/matched6_control/ with
+                               scripts exp4_matched6_control.py and score_matched6_control.py.
+Mechanistic ablation records Statement-level 𝑁 = 20 bundle (ablation_obligation_threshold.json, 20 Python
+                               scripts) plus three-stratum 𝑁 = 30 proof-soundness bundle
+                               (ablation30_two_tier_summary.json, 30 Python scripts in arm4_scripts_n30/, 20
+                               standalone kernel-verified Lean 4 witnesses in arm5_lean_witnesses/ and v1.0 paraphrase
+                               audit witness in v1_paraphrase_audit/).
+
+
+
+
+                                                             22
+B    Public arXiv Preprint Inventory
+Table 10 lists all 20 preprints in ascending arXiv-ID order, using public versions and primary author identities
+from the inventory snapshot in Table 8 (the manifest preserves one reversed primary metadata record for
+Wenlin Zhang). External scholars coauthored 19 entries. The team published 2611.01064v1 after an external
+specialist checked and confirmed its result. Reported scopes summarize the linked preprints’ stated results.
+Benchmark, matched-control, ablation and longitudinal inputs retain their archived versions.
+
+                           Table 10: Public output inventory, with exact arXiv versions.
+
+Version and field          Work and reported scope
+2607.04534v1               Mechanism-level routing failure in LLMs over Lean-verified algebraic structures
+formal algebra and model   Manuel Israel Cázares, Wenlin Zhang, Haobo Ma
+evaluation                 Proof-mechanism routing over Lean-verified algebraic objects
+2609.00706v1               A Certificate-Producing Cascade for Equational Implication: The SAIR EQT2 Stage 2
+automated reasoning        Solver
+                           Haobo Ma, Wenlin Zhang, Manuel Israel Cázares
+                           Certificate-producing equational implication solver
+2609.09753v3               Generalized Fidelity, the Data Processing Inequality, and Convexity
+quantum information        Haobo Ma, Reza Rajaei, Wenlin Zhang
+                           Data-processing and convexity obstructions for generalized fidelity
+2609.25128v4               Sub-quorum colorings of graphs
+graph theory               Haobo Ma, Rafik Sahbi, Wenlin Zhang
+                           Structural bounds, algorithms and exact sub-quorum coloring values
+2609.33421v1               A Padovan-automatic description of a nested recurrence
+sequences and automata     Benoit Cloitre, Haobo Ma, Wenlin Zhang
+                           Finite-state description and exact properties of a nested recurrence
+2610.05623v3               Approximation of a continuous-variable Gaussian state by discrete-variable quantum
+quantum information        states
+                           Nicolae Cotfas, Haobo Ma, Wenlin Zhang
+                           Physicality, trace-norm approximation and sharp squeezing regimes for discrete Gaussian
+                           states
+2610.18816v2               On the coincidence of discrete and continuous definitions of Entanglement of Formation
+quantum information        Haobo Ma, Maksim E. Shirokov, Wenlin Zhang
+                           Coincidence of discrete and continuous entanglement-of-formation definitions
+2610.20329v1               Generation by lazy and invertible cellular automata over the Klein four-group
+cellular automata          Edgar Alcalá-Arroyo, Alonso Castillo-Ramirez, Haobo Ma, Wenlin Zhang
+                           Characterization and cardinalities of a generated cellular-automaton submonoid
+2610.24059v1               Sharp zero forcing numbers for the generalized Petersen graphs 𝑃(𝑛, 3) and 𝑃(𝑛, 4)
+graph theory               Arnav Krishnan, Haobo Ma, Wenlin Zhang
+                           Sharp zero forcing numbers for two generalized Petersen graph families
+
+
+
+
+                                                        23
+                        Table 10: Public output inventory, with exact arXiv versions (continued).
+
+Version and field             Work and reported scope
+2610.29608v1                  Residue Sums Modulo Products of Two Distinct Odd Primes
+number theory                 Haobo Ma, Mircea Merca, Wenlin Zhang
+                              Centered residue sums for cyclic subgroups modulo two odd primes
+2610.39941v2                  Block-exchange descent for insertion: commuting projections and minimum masks
+combinatorics on words        Haobo Ma, Wenlin Zhang, Charles E. Hughes
+                              Block-exchange descent under commuting source projections; bounded computations
+2611.01064v1                  Maximal input entropy for binary two-deletion and two-insertion channels
+information theory            Haobo Ma, Wenlin Zhang
+                              Exact entropy-maximizing binary words for two-deletion and two-insertion channels
+                              Published by the team after external confirmation.
+2611.03956v1                  Well-Covered Powers: Cartesian Products and Cayley Graphs
+graph theory                  Haobo Ma, Thanh Vu, Wenlin Zhang
+                              Well-covered graph powers, Cartesian products and Cayley classifications
+2611.04568v1                  Time-invariant negativity and persistent bound entanglement in a cyclic two-qutrit family
+quantum information           Wenlin Zhang, Mazhar Ali, Haobo Ma
+                              Exact entanglement regions and dynamics for a cyclic two-qutrit family
+2611.15431v1                  Subadditivity and the failure of strong subadditivity in the Nichols–Wootters family of
+quantum information           entropies
+                              Lin Zhang, Wenlin Zhang, Haobo Ma
+                              Proof of subadditivity (settling the subentropy conjecture) and failure of strong
+                              subadditivity across the Nichols–Wootters family
+2611.15815v1                  Meta-Nested Recurrences
+sequences and recurrences     Benoît Cloitre, Haobo Ma, Wenlin Zhang
+                          Golden-ratio bounds and Fibonacci orbit landings for variable-depth meta-nested
+                          recurrences; sharp error order for Grytczuk’s fixed-depth recurrence
+2611.21657v1              Counting formulas and refined generating functions for inversion-sequence Classes 152
+enumerative combinatorics and 207
+                          Haobo Ma, Toufik Mansour, Wenlin Zhang
+                              Exact counting formula for Class 152 and Lambert-series generating functions for Class
+                              207 inversion sequences
+2611.35714v1                  A sharp comparison of subentropy and linear-entropy gaps
+quantum information           Lin Zhang, Wenlin Zhang, Haobo Ma
+                              Sharp comparisons of subentropy and linear-entropy gaps, with equality and continuity
+                              bounds
+2611.38858v1                  Inferring Entropy Production from Correlation Asymmetry
+statistical mechanics         Haobo Ma, Wenlin Zhang, Jie Gu
+                              Sharp lower bound on stationary entropy production from correlation asymmetry
+2611.39402v1                  Finite-time negativity freezing dynamics in 4 ⊗ 4 quantum systems
+quantum information           Wenlin Zhang, Mazhar Ali, Haobo Ma
+                              Exact finite-time versus asymptotic negativity classification under shared local Gaussian
+                              dephasing
+
+
+
+
+                                                           24
+C    Minimal Methodological Templates
+These starter templates instantiate the shared-state and cross-family delegation contracts of Sections 3.1
+and 3.4. The actual write permissions and external commitments remain governed by repository policy and
+explicit human authorization.
+
+
+C.1 Goal and State Record
+GOAL: <research direction or statement, source version and intended output>
+AUTHORITY: <human decisions and applicable repository rules>
+TARGET: <statement, hypotheses, boundary cases, admission basis>
+REUSE: <library searches and exact existing results>
+GATES: <written review, executable checks, kernel/CI scope>
+BOUNDS: <measured resource limit and permitted concurrency>
+STOP: <accepted artifact identity or precise remaining obstacle>
+STATE (update after each material transition)
+updated_utc: <time> | source_version: <immutable identifier>
+phase: <derive | check | review | formalize | accepted | obstacle>
+artifacts: <source identities and digests> | gate_results: <version, outcome>
+next: <bounded action and responsible role>
+
+
+C.2 Cross-Family Delegation and Adversarial Review Protocol
+DELEGATION: Read <immutable snapshot>. Resolve <exact statement>.
+Return a complete proof, explicit counterexample, or partial theorem
+with the exact remaining gap. Preserve hypotheses and boundary cases.
+Include primary citations, executable checks and claim evidence status.
+
+FRESH REVIEW: Read the snapshot before the author's gap list.
+For each central inference, give a justification, repairable gap,
+or counterexample. Check definition changes, quantifiers, limits,
+equality cases and the hypotheses of cited results.
+
+INTEGRATION: Recheck the returned proof and scripts against the same
+snapshot. Record the accepted digest and each unresolved dependency.
+
+
+
+Data and code availability
+Appendix A identifies the public sources and the revisions we examined. Appendix B lists the version of
+each arXiv preprint in the original study. Section 4.1.1 links the discussions to the corresponding proofs. We
+preserved the Lean4Human catalogue counts for that section in data/overview-2026-12-29.json.
+   We archive all 90 responses from the three model families in data/benchmark/. Its matched6_control/
+directory contains the 54 blind evaluations of 18 manuscripts and the Codex audits of the pre-specified check-
+points. The archive also includes the paired longitudinal revision records, the 𝑁 = 20 statement-level and
+𝑁 = 30 three-stratum mechanistic ablation bundles (including all 20 standalone kernel-verified Lean 4 proof-
+step witnesses under arm5_lean_witnesses/) and the stratified 25,375-PR and 20,674-module public audit
+(exp3_deep_audit.json). Table 9 lists the filenames. All selection, blinding, scoring, Lean-verification and
+permutation-test scripts are archived under scripts/benchmark/, and scripts/render_benchmark.py
+generates Table 4, Figure 4, Table 5 and Table 6 directly from archived JSON records. We report programme
+correspondence through aggregate engagement counts and the publication outcomes in Section 4.1. Starter
+workflow templates appear in Appendix C.
+
+
+Statement on the use of AI
+In preparing this manuscript, the authors used AI tools (ChatGPT Pro, Codex, Claude and Gemini) for liter-
+ature search, computation, checking and formal verification in Lean. The benchmark, audit and verification
+
+
+
+                                                     25
+computations can be reproduced from the archived scripts and data. The authors take full responsibility for
+the content.
+
+
+References
+ [1] Tudor Achim, Alex Best, et al. Aristotle: IMO-level automated theorem proving. arXiv:2510.01346, 2025. URL
+     https://arxiv.org/abs/2510.01346.
+ [2] Rehaan Ahmad, Myles Anderson, Ao Qu, Mars Gao, Yubin Kim, et al. A Society of AI Scientists. alphaXiv preprint
+     2611.society-ai-scientists (21 November 2026), 2026. URL https://www.alphaxiv.org/abs/2611.society-ai-scientists.
+ [3] Saleema Amershi, Maya Cakmak, W. Bradley Knox, and Todd Kulesza. Power to the people: The role of humans in
+     interactive machine learning. AI Magazine, 35(4):105–120, 2014. doi: 10.1609/aimag.v35i4.2513.
+ [4] Daniil A. Boiko, Robert MacKnight, and Gabe Gomes. Emergent autonomous scientific research capabilities of large
+     language models. arXiv:2304.05332v1, 2023. URL https://arxiv.org/abs/2304.05332v1.
+ [5] Matthew Bolan, Joachim Breitner, Jose Brox, et al. The equational theories project: Advancing collaborative mathematical
+     research at scale. arXiv:2512.07087, 2025. URL https://arxiv.org/abs/2512.07087.
+ [6] Andres M. Bran, Sam Cox, Oliver Schilter, Carlo Baldassari, et al. ChemCrow: Augmenting large-language models with
+     chemistry tools. arXiv:2304.05376v5, 2023. URL https://arxiv.org/abs/2304.05376v5.
+ [7] Jiefeng Chen, Bhavana Dalvi Mishra, Jaehyun Nam, Rui Meng, et al. MARS: Modular Agent with Reflective Search for
+     Automated AI Research. arXiv:2602.02660v3, 2026. URL https://arxiv.org/abs/2602.02660v3.
+ [8] Luoxin Chen, Jinming Gu, et al. Seed-prover: Deep and broad reasoning for automated theorem proving. arXiv:2507.23726,
+     2025. URL https://arxiv.org/abs/2507.23726.
+ [9] Mingguang Chen, Licheng Wang, and Bo Qu. Recursive Self-Improvement in AI: From Bounded Self-Refinement to
+     Autonomous Research Loops. arXiv:2607.07663, 2026. URL https://arxiv.org/abs/2607.07663.
+[10] Yuri Chervonyi, Trieu H. Trinh, Miroslav Olšák, Xiaomeng Yang, et al. Gold-medalist Performance in Solving Olympiad
+     Geometry with AlphaGeometry2. arXiv:2502.03544v3, 2025. URL https://arxiv.org/abs/2502.03544v3.
+[11] Alex Davies, Petar Veličković, Lars Buesing, et al. Advancing mathematics by guiding human intuition with AI. Nature, 600:
+     70–74, 2021. doi: 10.1038/s41586-021-04086-x.
+[12] Leonardo de Moura and Sebastian Ullrich. The Lean 4 theorem prover and programming language. In Automated Deduction –
+     CADE 28, volume 12699 of Lecture Notes in Computer Science, pages 625–635. Springer, 2021. doi:
+     10.1007/978-3-030-79876-5_37.
+[13] Yilun Du, Shuang Li, et al. Improving factuality and reasoning in language models through multiagent debate.
+     arXiv:2305.14325, 2023. URL https://arxiv.org/abs/2305.14325.
+[14] Bogdan Georgiev, Javier Gómez-Serrano, Terence Tao, and Adam Zsolt Wagner. Mathematical exploration and discovery at
+     scale. arXiv:2511.02864, 2025. URL https://arxiv.org/abs/2511.02864.
+[15] Yolanda Gil, Mark Greaves, James Hendler, and Haym Hirsh. Amplify scientific discovery with artificial intelligence. Science,
+     346(6206):171–172, 2014. doi: 10.1126/science.1259439.
+[16] Irving John Good. Speculations concerning the first ultraintelligent machine. Advances in Computers, 6:31–88, 1966. doi:
+     10.1016/S0065-2458(08)60418-0.
+[17] Juraj Gottweis, Wei-Hung Weng, Alexander Daryin, et al. Accelerating scientific discovery with Co-Scientist. Nature, 655:
+     487–496, 2026. doi: 10.1038/s41586-026-10644-y.
+[18] Timothy Gowers and Michael Nielsen. Massively collaborative mathematics. Nature, 461:879–881, 2009. doi:
+     10.1038/461879a.
+[19] Palash Goyal, Mihir Parmar, Yiwen Song, Hamid Palangi, et al. ScholarPeer: A Context-Aware Multi-Agent Framework for
+     Automated Peer Review. arXiv:2601.22638v2, 2026. URL https://arxiv.org/abs/2601.22638v2.
+[20] Sirui Hong, Mingchen Zhuge, Jiaqi Chen, Xiawu Zheng, et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative
+     Framework. arXiv:2308.00352v7, 2023. URL https://arxiv.org/abs/2308.00352v7.
+[21] Eric Horvitz. Principles of mixed-initiative user interfaces. In Proceedings of the SIGCHI Conference on Human Factors in
+     Computing Systems, pages 159–166, 1999. doi: 10.1145/302979.303030.
+[22] Jie Huang, Xinyun Chen, et al. Large language models cannot self-correct reasoning yet. arXiv:2310.01798, 2023. URL
+     https://arxiv.org/abs/2310.01798. ICLR 2024.
+[23] Qian Huang, Jian Vora, Percy Liang, and Jure Leskovec. MLAgentBench: Evaluating Language Agents on Machine Learning
+     Experimentation. arXiv:2310.03302v2, 2023. URL https://arxiv.org/abs/2310.03302v2.
+[24] Thomas Hubert, Rishi Mehta, Laurent Sartran, et al. Olympiad-level formal mathematical reasoning with reinforcement
+     learning. Nature, 651(8106):607–613, 2026. doi: 10.1038/s41586-025-09833-y. Published online 12 November 2025.
+[25] Peter Jansen, Oyvind Tafjord, Marissa Radensky, Pao Siangliulue, et al. CodeScientist: End-to-End Semi-Automated
+     Scientific Discovery with Code-based Experimentation. arXiv:2503.22708v1, 2025. URL https://arxiv.org/abs/2503.22708v1.
+[26] Albert Q. Jiang, Sean Welleck, et al. Draft, sketch, and prove: Guiding formal theorem provers with informal proofs.
+     arXiv:2210.12283, 2022. URL https://arxiv.org/abs/2210.12283.
+[27] Yixing Jiang and Andrew Ng. Stanford Agentic Reviewer: Tech Overview. Public technical description, 2026. URL
+     https://paperreview.ai/tech-overview. Technical overview and service interface checked 9 November 2026.
+[28] Zhengyao Jiang, Dominik Schmidt, Dhruv Srikanth, Dixing Xu, et al. AIDE: AI-Driven Exploration in the Space of Code.
+     arXiv:2502.13138v1, 2025. URL https://arxiv.org/abs/2502.13138v1.
+
+
+
+
+                                                               26
+[29] Ross D. King, Jem Rowland, Stephen G. Oliver, et al. The automation of science. Science, 324(5923):85–89, 2009. doi:
+     10.1126/science.1165620.
+[30] Hiroaki Kitano. Nobel Turing challenge: creating the engine for scientific discovery. npj Systems Biology and Applications, 7,
+     2021. doi: 10.1038/s41540-021-00189-3.
+[31] Adarsh Kumarappan, Mo Tiwari, Peiyang Song, et al. LeanAgent: Lifelong learning for formal theorem proving. In
+     International Conference on Learning Representations (ICLR), 2025. URL https://arxiv.org/abs/2410.06209.
+     arXiv:2410.06209.
+[32] Leiden Declaration Working Group. The Leiden Declaration on Artificial Intelligence and Mathematics. Public declaration,
+     June, 2026. URL https://doi.org/10.5281/zenodo.20302944.
+[33] Bowen Li, Haochen Ma, Yuxin Wang, Jie Yang, et al. Beyond Rating: A Comprehensive Evaluation and Benchmark for AI
+     Reviews. arXiv:2604.19502v2, 2026. URL https://arxiv.org/abs/2604.19502v2.
+[34] Yu Li, Chenyang Shao, Xinyang Liu, Ruotong Zhao, et al. AutoSOTA: An End-to-End Automated Research System for
+     State-of-the-Art AI Model Discovery. arXiv:2604.05550v2, 2026. URL https://arxiv.org/abs/2604.05550v2.
+[35] Yong Lin, Shange Tang, et al. Goedel-prover: A frontier model for open-source automated theorem proving.
+     arXiv:2502.07640, 2025. URL https://arxiv.org/abs/2502.07640.
+[36] Jiaqi Liu, Shi Qiu, Mairui Li, Bingzhou Li, et al. AutoResearchClaw: Self-Reinforcing Autonomous Research with Human-AI
+     Collaboration. arXiv:2605.20025v2, 2026. URL https://arxiv.org/abs/2605.20025v2.
+[37] Chris Lu, Cong Lu, et al. The AI scientist: Towards fully automated open-ended scientific discovery. arXiv:2408.06292, 2024.
+     URL https://arxiv.org/abs/2408.06292.
+[38] Yougang Lyu, Xi Zhang, Yuyue Zhao, Konstantinos Papakostas, et al. EvoScientist: Towards Multi-Agent Evolving AI
+     Scientists for End-to-End Scientific Discovery. arXiv:2603.08127v2, 2026. URL https://arxiv.org/abs/2603.08127v2.
+[39] Rui Meng, Bhavana Dalvi Mishra, Jiefeng Chen, Chun-Liang Li, et al. ScientistOne: Towards Human-Level Autonomous
+     Research via Chain-of-Evidence. arXiv:2605.26340v1, 2026. URL https://arxiv.org/abs/2605.26340v1.
+[40] Ludovico Mitchener, Angela Yiu, et al. Kosmos: An AI scientist for autonomous discovery. arXiv:2511.02824, 2025. URL
+     https://arxiv.org/abs/2511.02824.
+[41] Jaehyun Nam, Jinsung Yoon, Yanzhou Pan, Yubo Wang, Rui Meng, Parthasarathy Ranganathan, and Tomas Pfister.
+     ScientistTwo: Pioneering the Human Knowledge Frontier with Autonomous AI. arXiv:2609.19644v1, 2026. URL
+     https://arxiv.org/abs/2609.19644v1.
+[42] Dang Nguyen, Wanqing Hao, Yanai Elazar, and Chenhao Tan. Benchmarking Agentic Review Systems. arXiv:2606.19749v1,
+     2026. URL https://arxiv.org/abs/2606.19749v1.
+[43] Brian A. Nosek, Charles R. Ebersole, Alexander C. DeHaven, et al. The preregistration revolution. Proceedings of the
+     National Academy of Sciences, 115:2600–2606, 2018. doi: 10.1073/pnas.1708274114.
+[44] Alexander Novikov, Ngân Vũ, Marvin Eisenberger, et al. AlphaEvolve: A coding agent for scientific and algorithmic
+     discovery. arXiv:2506.13131v1, 2025. URL https://arxiv.org/abs/2506.13131v1.
+[45] Yerim Oh, Young-Jun Lee, Jaewoo Ahn, Gunhee Kim, and Dongyeop Kang. Science or Slop?: Benchmarking and Mitigating
+     Scientific Slop in AI-Generated Papers. arXiv:2610.00531v1, 2026. URL https://arxiv.org/abs/2610.00531v1.
+[46] Charles Packer, Sarah Wooders, et al. MemGPT: Towards LLMs as operating systems. arXiv:2310.08560, 2023. URL
+     https://arxiv.org/abs/2310.08560.
+[47] Arjun Panickssery, Samuel R. Bowman, et al. LLM evaluators recognize and favor their own generations. arXiv:2404.13076,
+     2024. URL https://arxiv.org/abs/2404.13076.
+[48] Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens. A model for types and levels of human interaction with
+     automation. IEEE Transactions on Systems, Man, and Cybernetics – Part A: Systems and Humans, 30(3):286–297, 2000. doi:
+     10.1109/3468.844354.
+[49] Dexter Pratt. Symposium: Trust via Auditable Records for Communities of AI Scientist Agents. arXiv:2608.19511v1, 2026.
+     URL https://arxiv.org/abs/2608.19511v1.
+[50] Z. Z. Ren, Zhihong Shao, Junxiao Song, et al. DeepSeek-Prover-V2: Advancing formal mathematical reasoning via
+     reinforcement learning for subgoal decomposition. arXiv:2504.21801, 2025. URL https://arxiv.org/abs/2504.21801.
+[51] Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, et al. Mathematical discoveries from program
+     search with large language models. Nature, 625:468–475, 2024. doi: 10.1038/s41586-023-06924-6.
+[52] Samuel Schmidgall, Yusheng Su, et al. Agent laboratory: Using LLM agents as research assistants. arXiv:2501.04227, 2025.
+     URL https://arxiv.org/abs/2501.04227.
+[53] Thomas B. Sheridan and William L. Verplank. Human and computer control of undersea teleoperators. Technical report, MIT
+     Man-Machine Systems Laboratory, 1978.
+[54] Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, et al. Reflexion: Language Agents with Verbal
+     Reinforcement Learning. arXiv:2303.11366v4, 2023. URL https://arxiv.org/abs/2303.11366v4.
+[55] Peiyang Song, Kaiyu Yang, et al. Lean copilot: Large language models as copilots for theorem proving in lean.
+     arXiv:2404.12534, 2024. URL https://arxiv.org/abs/2404.12534. Published at NeuS 2025.
+[56] Yiwen Song, Yale Song, Tomas Pfister, and Jinsung Yoon. PaperOrchestra: A Multi-Agent Framework for Automated AI
+     Research Paper Writing. arXiv:2604.05018v1, 2026. URL https://arxiv.org/abs/2604.05018v1.
+[57] Dhruv Srikanth, Bingchen Zhao, Dixing Xu, Yuxiang Wu, and Zhengyao Jiang. Recursive self-improvement of AI research
+     agents. arXiv:2609.26457, 2026. URL https://arxiv.org/abs/2609.26457.
+[58] Yiteng Sun, Fan Li, Ching-Hung Lee, and Chun-Hsien Chen. When AI-assisted criticism scales, peer review needs an
+     obligation threshold. Nature Machine Intelligence (Correspondence, 18 November), 2026. URL
+     https://doi.org/10.1038/s42256-026-01349-y.
+
+
+
+
+                                                               27
+[59] Jiabin Tang, Lianghao Xia, Zhonghang Li, and Chao Huang. AI-Researcher: Autonomous Scientific Innovation.
+     arXiv:2505.18705v1, 2025. URL https://arxiv.org/abs/2505.18705v1.
+[60] Terence Tao. Mathematics in the age of AI. arXiv:2608.16753v1 (ICM 2026 public lecture essay), 2026. URL
+     https://arxiv.org/abs/2608.16753v1.
+[61] Nitya Thakkar, Mert Yuksekgonul, Jake Silberg, et al. Can LLM feedback enhance review quality? A randomized study of
+     20K reviews at ICLR 2025. arXiv:2504.09737v1, 2025. URL https://arxiv.org/abs/2504.09737v1.
+[62] The mathlib Community. The Lean mathematical library. In Proceedings of the 9th ACM SIGPLAN International Conference
+     on Certified Programs and Proofs (CPP 2020), pages 367–381. ACM, 2020. doi: 10.1145/3372885.3373824.
+[63] Trieu H. Trinh, Yuhuai Wu, Quoc V. Le, et al. Solving olympiad geometry without human demonstrations. Nature, 625:
+     476–482, 2024. doi: 10.1038/s41586-023-06747-5.
+[64] Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, et al. Voyager: An Open-Ended Embodied Agent with Large
+     Language Models. arXiv:2305.16291v2, 2023. URL https://arxiv.org/abs/2305.16291v2.
+[65] Haiming Wang, Mert Unsal, et al. Kimina-prover preview: Towards large formal reasoning models with reinforcement
+     learning. arXiv:2504.11354, 2025. URL https://arxiv.org/abs/2504.11354.
+[66] Hanchen Wang, Tianfan Fu, Yuanqi Du, et al. Scientific discovery in the age of artificial intelligence. Nature, 620:47–60,
+     2023. doi: 10.1038/s41586-023-06221-2.
+[67] Xingyao Wang, Boxuan Li, et al. OpenHands: An open platform for AI software developers as generalist agents.
+     arXiv:2407.16741, 2024. URL https://arxiv.org/abs/2407.16741. ICLR 2025.
+[68] Yixuan Weng, Minjun Zhu, Guangsheng Bao, Hongbo Zhang, et al. CycleResearcher: Improving Automated Research via
+     Automated Review. arXiv:2411.00816v3, 2024. URL https://arxiv.org/abs/2411.00816v3.
+[69] Yixuan Weng, Minjun Zhu, Qiujie Xie, Qiyao Sun, et al. DeepScientist: Advancing Frontier-Pushing Scientific Findings
+     Progressively. arXiv:2509.26603v1, 2025. URL https://arxiv.org/abs/2509.26603v1.
+[70] Mark D. Wilkinson et al. The FAIR Guiding Principles for scientific data management and stewardship. Scientific Data, 3:
+     160018, 2016. doi: 10.1038/sdata.2016.18.
+[71] World Wide Web Consortium. PROV-Overview: An Overview of the PROV Family of Documents. Working group note,
+     W3C, 2013. URL https://www.w3.org/TR/prov-overview/.
+[72] Qingyun Wu, Gagan Bansal, Jieyu Zhang, Yiran Wu, et al. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent
+     Conversation. arXiv:2308.08155v2, 2023. URL https://arxiv.org/abs/2308.08155v2.
+[73] Huajian Xin, Z. Z. Ren, Junxiao Song, Zhihong Shao, et al. DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for
+     Reinforcement Learning and Monte-Carlo Tree Search. arXiv:2408.08152v1, 2024. URL https://arxiv.org/abs/2408.08152v1.
+[74] Renjun Xu and Jingwen Peng. A Comprehensive Survey of Deep Research: Systems, Methodologies, and Applications.
+     arXiv:2506.12594v1, 2025. URL https://arxiv.org/abs/2506.12594v1.
+[75] Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune, and David Ha. The AI
+     Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search. arXiv:2504.08066v1, 2025. URL
+     https://arxiv.org/abs/2504.08066v1.
+[76] John Yang, Carlos E. Jimenez, et al. SWE-agent: Agent-computer interfaces enable automated software engineering.
+     arXiv:2405.15793, 2024. URL https://arxiv.org/abs/2405.15793.
+[77] Kaiyu Yang, Aidan M. Swope, Alex Gu, et al. LeanDojo: Theorem proving with retrieval-augmented language models. In
+     Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track), 2023. URL
+     https://arxiv.org/abs/2306.15626. arXiv:2306.15626.
+[78] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, et al. ReAct: Synergizing Reasoning and Acting in Language Models.
+     arXiv:2210.03629v3, 2022. URL https://arxiv.org/abs/2210.03629v3.
+[79] Yu Yao, Jiayi Dong, Yang Yang, Shuiwang Ji, and Ju Li. VerifiedLab: Harnessing Knowns for Unknowns.
+     arXiv:2610.37923v1, 2026. URL https://arxiv.org/abs/2610.37923v1.
+[80] Gongbo Zhang, Hao Li, Yu Wang, et al. OpenAI4S: Code as Action, Science as Sessions. arXiv:2609.15096v1, 2026. URL
+     https://arxiv.org/abs/2609.15096v1.
+[81] Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, and Jeff Clune. Darwin Gödel Machine: Open-Ended Evolution of
+     Self-Improving Agents. arXiv:2505.22954, 2025. URL https://arxiv.org/abs/2505.22954.
+[82] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot
+     Arena. arXiv:2306.05685v4, 2023. URL https://arxiv.org/abs/2306.05685v4.
+[83] Tong Zheng, Xidong Wu, Zheng Zhang, et al. Dream-RSI: Recursive Self-Improvement through Evolving Worlds.
+     arXiv:2609.14858, 2026. URL https://arxiv.org/abs/2609.14858.
+
+
+
+
+                                                              28
+RESEARCH PROGRAMME                                                                                 29 December 2026
+
+
+
+Institution directory
+We identified affiliations from public preprints, researcher profiles and institutional email addresses. Each
+institution appears once, under its closest connection to the programme.
+
+JOINT PREPRINTS 18 institutions
+Our coauthors listed these affiliations on joint preprints. Select a name to read the paper.
+
+Academy of Romanian Scientists          Islamic University of Madinah            Universidad de Guadalajara
+Beihang University                      National Higher School of Advanced       University of Bucharest
+Bytepro AI                              Technologies                             University of Central Florida
+Chengdu Academy of Educational          National University of Science and       University of Haifa
+Sciences                                Technology Politehnica Bucharest
+                                                                                 University of Michigan
+Hangzhou Dianzi University              Sapienza University of Rome
+                                                                                 University of Naples Federico II
+Institute of Mathematics, VAST          Steklov Mathematical Institute
+                                                                                 University of Oklahoma
+
+RESEARCH CORRESPONDENCE 331 institutions
+We corresponded with researchers at these institutions.
+
+A*STAR Quantum Innovation Centre        Center for Communications Research,      Eötvös Loránd University
+Achhruram Memorial College              Princeton                                ETH Zurich
+AGH University of Krakow                Centrum Wiskunde & Informatica           European University of Valencia
+Aix-Marseille University                Chanakya University                      Faculty of Information Studies in Novo
+Alexandru Ioan Cuza University          Chapman University                       Mesto
+Allameh Tabataba’i University           Charles University                       Federal University of Goiás
+Argonne National Laboratory             Chennai Mathematical Institute           Federal University of Rio Grande do
+                                        China Academy of Engineering             Sul
+Australian National University
+                                        Physics                                  Federal University of Santa Maria
+Austrian Academy of Sciences
+                                        China Jiliang University                 Federal University of Tocantins
+Ball State University
+                                        Chulalongkorn University                 Federal University of Uberlândia
+Bar-Ilan University
+                                        Claude Bernard Lyon 1 University         FEMTO-ST Institute
+Bard College
+                                        Clayton State University                 Friedrich Schiller University Jena
+Batman University
+                                        CNRS                                     Fudan University
+Baylor University
+                                        Columbia University                      George Washington University
+Beijing Institute of Mathematical
+Sciences and Applications               Comenius University Bratislava           Georgia Institute of Technology
+Beijing Institute of Technology         Complutense University of Madrid         Guangdong Technion-Israel Institute
+                                        CONICET                                  of Technology
+Birla Institute of Technology, Mesra
+                                        Curtin University                        Guangdong University of Technology
+Bocconi University
+                                        CY Cergy Paris University                Hacettepe University
+Bose Institute
+                                        Czech Technical University in Prague     Hainan University
+Brandenburg University of Technology
+Cottbus-Senftenberg                     Dalian University of Technology          Hamburg University of Technology
+Brock University                        Davidson College                         Hanjiang Normal University
+Bulgarian Academy of Sciences           De La Salle University                   Hofstra University
+California Institute of Technology      Delft University of Technology           Holon Institute of Technology
+California State Polytechnic            Delhi Technological University           Hong Kong Polytechnic University
+University, Pomona                      EAFIT University                         Huaiyin Normal University
+California State University, Los        École de technologie supérieure          IBM Research
+Angeles                                                                          Ikerbasque
+                                        École normale supérieure-PSL
+Capital Normal University                                                        Illinois Wesleyan University
+                                        Eindhoven University of Technology
+
+
+                                                          29
+Institution directory                                                                         Research correspondence
+
+
+Imagine Institute, Paris                 Leiden University                         Pennsylvania State University
+Imperial College London                  Lorraine Research Laboratory in           Perimeter Institute for Theoretical
+Indian Institute of Science              Computer Science and its Applications     Physics
+Indian Institute of Technology           Los Alamos National Laboratory            PES University
+Bhubaneswar                              Ludwig Maximilian University of           Polish Academy of Sciences
+Indian Institute of Technology Bombay    Munich                                    Politecnico di Milano
+Indian Institute of Technology Jodhpur   Mahidol University                        Pomona College
+Indian Institute of Technology Ropar     Majmaah University                        Poornaprajna Institute of Scientific
+Indian Statistical Institute             Massachusetts Institute of Technology     Research
+Inria                                    Max Planck Society                        Princeton University
+Institute for Basic Science              McMaster University                       Queen Mary University of London
+Institute for Nuclear Research,          Michigan State University                 Radboud University
+Debrecen                                 Middle East Technical University          Reims Mathematics Laboratory
+Institute for Research in Fundamental    Monash University                         Rhodes College
+Sciences                                 Moscow Institute of Physics and           Rice University
+Institute for Theoretical Physics,       Technology                                Rikkyo University
+UAM-CSIC                                 Moscow Power Engineering Institute        Rockefeller University
+Institute of Applied Mathematics and     Moscow State University of Civil          Rowan College at Burlington County
+Mechanics, NAS of Ukraine                Engineering
+                                                                                   Royal Holloway, University of London
+Institute of Mathematical Sciences,      Motilal Nehru National Institute of
+Chennai                                                                            Rutgers University
+                                         Technology Allahabad
+Institute of Mathematical Sciences,                                                S. N. Bose National Centre for Basic
+                                         Nanjing University
+Madrid                                                                             Sciences
+                                         Nanyang Technological University
+Institute of Mathematics, Physics and                                              Samarkand International University of
+                                         National Center for Theoretical           Technology
+Mechanics, Ljubljana
+                                         Sciences
+International Centre for Theoretical                                               Sandia National Laboratories
+                                         National Institute for Nuclear Physics,
+Sciences                                                                           Santa Clara University
+                                         Italy
+İzmir Bakırçay University                                                          São Paulo State University
+                                         National Institute of Technology
+Jagiellonian University                  Agartala                                  Scuola Superiore Meridionale
+Jeonbuk National University              National Institute of Technology          Seoul National University
+Jundi-Shapur University of               Karnataka                                 Shaanxi Normal University
+Technology                               National Research Council Canada          Shanghai Institute for Mathematics
+Kastamonu University                     National Research Council of Italy        and Interdisciplinary Sciences
+Keio University                          National Taiwan Normal University         Shanghai University
+Khon Kaen University                     National Tsing Hua University             Sharif University of Technology
+King Abdulaziz University                National University of Avellaneda         Siena College
+King Fahd University of Petroleum &      National University of Colombia           Silpakorn University
+Minerals                                                                           Singapore Management University
+                                         National University of Singapore
+King Mongkut’s University of                                                       Skolkovo Institute of Science and
+                                         National Yang Ming Chiao Tung
+Technology Thonburi                                                                Technology
+                                         University
+Klaipėda University                                                                Slovak Academy of Sciences
+                                         Naval Postgraduate School
+Korea Advanced Institute of Science                                                Sobolev Institute of Mathematics
+                                         Nazarbayev University
+and Technology                                                                     Sofia University
+                                         Nicolaus Copernicus University
+Korea Institute for Advanced Study                                                 Soochow University
+                                         North Carolina State University
+Korea Science Academy of KAIST                                                     Sorbonne University
+                                         North Dakota State University
+KTH Royal Institute of Technology                                                  South East Technological University
+                                         Northumbria University
+KU Leuven                                                                          Southern University of Science and
+                                         Notre Dame University-Louaize
+Kyung Hee University                                                               Technology
+                                         NOVA University Lisbon
+La Trobe University                                                                SRM Institute of Science and
+                                         NYU Shanghai
+Laval University                                                                   Technology
+                                         OEIS Foundation
+Le Moyne College                                                                   SRM University-AP
+                                         Onaizah Colleges
+Lehigh University                                                                  State University of New York, Korea
+                                         Paris Dauphine University-PSL
+Leibniz University Hannover                                                        Stockholm University
+                                         Paris-Saclay University
+
+
+                                                           30
+Institution directory                                                                    Research correspondence
+
+
+Sun Yat-sen University                   University of Cambridge              University of Pavia
+SUNY Brockport                           University of Camerino               University of Pisa
+Tata Institute of Fundamental Research   University of Carthage               University of Primorska
+Technical University of Munich           University of Chicago                University of Prince Edward Island
+Technical University of Sofia            University of Cincinnati             University of Public Service, Budapest
+Technion - Israel Institute of           University of Coimbra                University of Regina
+Technology                               University of Connecticut            University of Rome Tor Vergata
+Technische Universität Berlin            University of Copenhagen             University of São Paulo
+Tel Aviv University                      University of Craiova                University of Science and Technology
+Tezpur University                        University of Dayton                 Beijing
+The Open University                      University of Denver                 University of Science and Technology
+The University of Texas at San Antonio                                        of China
+                                         University of Evansville
+Tohoku University                                                             University of Sheffield
+                                         University of Florence
+Tongji University                                                             University of South Florida
+                                         University of Florida
+Trier University                                                              University of Southampton
+                                         University of Gdańsk
+Trinity College Dublin                                                        University of Southern California
+                                         University of Geneva
+Tsinghua University                                                           University of Southern Mindanao
+                                         University of Granada
+TU Wien                                                                       University of St Andrews
+                                         University of Groningen
+United Arab Emirates University                                               University of Sydney
+                                         University of Guelph
+United States Naval Academy                                                   University of the Basque Country
+                                         University of Hamburg
+Universidad Carlos III de Madrid                                              University of Toulon
+                                         University of Hawaii System
+Università della Svizzera italiana                                            University of Trás-os-Montes and Alto
+                                         University of Iceland
+                                                                              Douro
+Université Bourgogne Europe              University of Illinois Chicago
+                                                                              University of Turku
+Université du Littoral Côte d’Opale      University of Illinois
+                                                                              University of Vienna
+Université Grenoble Alpes                Urbana-Champaign
+                                                                              University of Warsaw
+Université libre de Bruxelles            University of Kent
+                                                                              University of Warwick
+Université Marie et Louis Pasteur        University of Kentucky
+                                                                              University of Washington
+Université Paris Cité                    University of Konstanz
+                                                                              University of Waterloo
+University at Buffalo                    University of Lille
+                                                                              University of York
+University College Dublin                University of Ljubljana
+                                                                              University of Zurich
+University of Abomey-Calavi              University of Lleida
+                                                                              Uppsala University
+University of Almería                    University of Luxembourg
+                                                                              Vanderbilt University
+University of Aveiro                     University of Maribor
+                                                                              Vilnius University
+University of Barcelona                  University of Massachusetts Boston
+                                                                              Virginia Tech
+University of Bari Aldo Moro             University of Mazandaran
+                                                                              Vivekananda Institute of Professional
+University of Beira Interior             University of Melbourne
+                                                                              Studies
+University of Bologna                    University of Mohaghegh Ardabili
+                                                                              Vrije Universiteit Brussel
+University of Bordeaux                   University of Montreal
+                                                                              Waseda University
+University of British Columbia           University of New Hampshire
+                                                                              Western Washington University
+University of Buenos Aires               University of North Florida
+                                                                              Wrocław University of Science and
+University of Caen Normandy              University of Oslo                   Technology
+University of Calgary                    University of Oxford                 Yazd University
+University of California, Berkeley       University of Passau                 Zuse Institute Berlin
+
+
+
+
+                                                          31
+Institution directory                                                                               Further outreach
+
+
+FURTHER OUTREACH 351 institutions
+We contacted researchers at these institutions by email. This group includes only outgoing correspondence.
+
+Abdus Salam International Centre for     Chalmers University of Technology       Hanoi National University of
+Theoretical Physics                      Changzhou Institute of Technology       Education
+Acadia University                        City University of New York             Harish-Chandra Research Institute
+ADA University                           Clarkson University                     Harvey Mudd College
+Adam Mickiewicz University               Cleveland State University              Hebrew University of Jerusalem
+African Center for Advanced Studies      Cochin University of Science and        Helmholtz-Zentrum
+AI Research and Innovation Nexus for     Technology                              Dresden-Rossendorf
+Africa                                   Colgate University                      Henan Polytechnic University
+Air Force Institute of Technology        Colorado College                        Hitachi Cambridge Laboratory
+Air Force Research Laboratory            Cornell University                      Ho Chi Minh City University of
+Allegheny College                                                                Technology
+                                         Corvinus University of Budapest
+Amherst College                                                                  Hohai University
+                                         Czech Academy of Sciences
+Amirkabir University of Technology                                               Hubei University
+                                         Dartmouth College
+An Giang University                                                              HUN-REN Alfréd Rényi Institute of
+                                         DePaul University
+                                                                                 Mathematics
+Appalachian State University             Diagnostika Labs
+                                                                                 HUN-REN SZTAKI
+Aristotle University of Thessaloniki     Donbas State Engineering Academy
+                                                                                 Ibb University
+Augustana University                     Dresden University of Technology
+                                                                                 Ibn Haldun University
+Autonomous University of Barcelona       Dublin Institute for Advanced Studies
+                                                                                 Igor Sikorsky Kyiv Polytechnic
+Basque Center for Applied                Duke University                         Institute
+Mathematics
+                                         Durham University                       Indian Institute of Management Ranchi
+Bauman Moscow State Technical
+                                         East Carolina University                Indian Institute of Science Education
+University
+                                         East China University of Science and    and Research Mohali
+Beirut Arab University
+                                         Technology                              Indian Institute of Science Education
+Bernardo O’Higgins University
+                                         Eastern Michigan University             and Research Thiruvananthapuram
+Bielefeld University
+                                         École normale supérieure de Lyon        Indian Institute of Technology Delhi
+Binghamton University
+                                         École Normale Supérieure                Indian Institute of Technology
+Birkbeck, University of London           Paris-Saclay                            Gandhinagar
+Boğaziçi University                      EPFL                                    Indian Institute of Technology
+Brescia University                       Ewha Womans University                  Guwahati
+Bridgewater State University             Federal University of Ouro Preto        Indian Institute of Technology
+Brigham Young University                 Ferdowsi University of Mashhad          Hyderabad
+Brookhaven National Laboratory           Florida State University                Indian Institute of Technology Madras
+Brown University                         Forschungszentrum Jülich                Indiana University
+Bucknell University                      Fort Lewis College                      INESC TEC
+Budapest University of Technology        Franciscan University of Steubenville   Institut de Mathématiques de
+and Economics                                                                    Jussieu-Paris Rive Gauche
+                                         Freie Universität Berlin
+California Polytechnic State                                                     Institut Polytechnique de Paris
+                                         French Alternative Energies and
+University, San Luis Obispo                                                      Institute for Defense Analyses
+                                         Atomic Energy Commission
+California State University, Chico                                               Institute of Mathematics, Polish
+                                         Gannon University
+Camille Jordan Institute                                                         Academy of Sciences
+                                         Georgia Gwinnett College
+Çanakkale Onsekiz Mart University                                                Institute of Photonic Sciences
+                                         Gettysburg College
+Carleton College                                                                 Institute of Physics, Polish Academy
+                                         Goldsmiths, University of London
+Carleton University                                                              of Sciences
+                                         Government Dyal Singh College
+Center for Theoretical Physics, Polish                                           Institute of Science Tokyo
+                                         Graz University of Technology
+Academy of Sciences                                                              Institute of Semiconductors, Chinese
+                                         Grenoble INP                            Academy of Sciences
+Central South University
+                                         Griffith University                     Institute of Statistical Mathematics
+Central Virginia Community College
+                                         Gwangju Institute of Science and        Interdisciplinary Transformation
+Central Washington University
+                                         Technology                              University Austria
+CentraleSupélec
+                                         Hakim Sabzevari University
+
+
+
+                                                          32
+Institution directory                                                                                 Further outreach
+
+
+International Institute of Information   National Cheng Kung University           Silesian University of Technology
+Technology, Hyderabad                    National Institute for Research and      Simon Fraser University
+Iowa State University                    Development in Informatics - ICI         Sookmyung Women’s University
+Isfahan University of Technology         Bucharest
+                                                                                  South China Normal University
+Islamic Azad University                  National Institute for Theoretical and
+                                                                                  Southeast Missouri State University
+                                         Computational Sciences
+Johannes Gutenberg University Mainz                                               Southeast University
+                                         National Institute of Standards and
+K. Zhubanov Aktobe Regional                                                       Spanish National Research Council
+                                         Technology
+University
+                                         National Institute of Technology Delhi   St. Lawrence University
+Kazimierz Wielki University in
+                                         National Institute of Technology         Stanford University
+Bydgoszcz
+                                         Rourkela                                 State University of Maringá
+Khazar University
+                                         National Institute of Technology,        Stellenbosch University
+Kiel University
+                                         Kisarazu College                         Stony Brook University
+King Abdullah University of Science
+                                         National Taiwan University               Sungkyunkwan University
+and Technology
+                                         National University of Kyiv-Mohyla       TCG CREST
+Kishori Sinha Mahila College
+                                         Academy                                  Technical University of Braunschweig
+Koç University
+                                         New Mexico State University              Technical University of Darmstadt
+Krasovskii Institute of Mathematics
+                                         New York University                      Technical University of Madrid
+and Mechanics
+                                         New York University Abu Dhabi            Technology Innovation Institute
+Kyiv School of Economics
+                                         Newcastle University                     Temple University
+Kyoto University
+                                         Nihon University                         Tennessee State University
+Landau Institute for Theoretical
+Physics                                  Northeastern University                  Texas A&M University
+Lebanese International University        Northern Arizona University              The Ohio State University
+Lebanese University                      Northwest Normal University              The University of Osaka
+Linfield University                      Northwest University, China              The University of Texas Rio Grande
+Linköping University                     Open University of Israel                Valley
+LIP6                                     Osaka Kyoiku University                  Tiangong University
+Lomonosov Moscow State University        Paderborn University                     Tianjin Normal University
+London School of Economics and           Palacký University Olomouc               Tokyo University of Science
+Political Science                        Philipps University of Marburg           Toronto Metropolitan University
+Loyola University Chicago                Polytechnic University of Bari           Toulouse School of Economics
+Lucerne University of Applied            Polytechnic University of Catalonia      Toyo University
+Sciences and Arts                        Pontifical Catholic University of Rio    Toyohashi University of Technology
+Ludong University                        de Janeiro                               Trinity College, Hartford
+Mangalore University                     Poznań University of Economics and       Tulane University
+Manipal Academy of Higher                Business
+                                                                                  Umeå University
+Education                                Prince of Songkla University
+                                                                                  Universidade Aberta
+Marian University, Indianapolis          Quinnipiac University
+                                                                                  Université du Québec à Montréal
+Max Planck Institute for Mathematics     Ramakrishna Mission Vivekananda
+                                                                                  Universiti Brunei Darussalam
+Memorial University of Newfoundland      Educational and Research Institute
+                                                                                  University at Albany, SUNY
+Metropolitan Autonomous University       Ramapo College of New Jersey
+                                                                                  University College London
+Michigan Technological University        Rey Juan Carlos University
+                                                                                  University of Amsterdam
+Microsoft Quantum                        Riphah International University
+                                                                                  University of Angers
+Middle Georgia State University          Ritsumeikan University
+                                                                                  University of Antioquia
+Mohammed V University in Rabat           Rochester Institute of Technology
+                                                                                  University of Arizona
+Mount Allison University                 Ruhr University Bochum
+                                                                                  University of Auckland
+Munich Center for Machine Learning       RWTH Aachen University
+                                                                                  University of Banja Luka
+Munich Center for Quantum Science        Sabancı University
+                                                                                  University of Belgrade
+and Technology                           Sam Houston State University
+                                                                                  University of Cádiz
+Nantes Université                        Savoie Mont Blanc University
+                                                                                  University of California, Davis
+NASA                                     Shandong University
+                                                                                  University of California, Los Angeles
+National Autonomous University of        Shanghai Jiao Tong University
+Mexico                                                                            University of California, Riverside
+                                         Shenzhen University
+
+
+                                                          33
+Institution directory                                                                                Further outreach
+
+
+University of California, San Diego       University of Montpellier              University of Technology Sydney
+University of California, Santa Barbara   University of New Brunswick            University of Tennessee, Knoxville
+University of California, Santa Cruz      University of New Mexico               University of Texas at Austin
+University of Chile                       University of Oregon                   University of Texas at Tyler
+University of Colorado Denver             University of Orléans                  University of Tokyo
+University of Concepción                  University of Ostrava                  University of Toledo
+University of Crete                       University of Padua                    University of Toronto
+University of Debrecen                    University of Palermo                  University of Toulouse
+University of Delaware                    University of Pannonia                 University of Tours
+University of Diyala                      University of Peradeniya               University of Utah
+University of Electro-Communications      University of Perugia                  University of Valencia
+University of Electronic Science and      University of Pittsburgh               University of Victoria
+Technology of China                       University of Porto                    University of Virginia
+University of Georgia                     University of Pretoria                 University of Washington Bothell
+University of Graz                        University of Reims                    University of Wisconsin-Eau Claire
+University of Haripur                     Champagne-Ardenne                      University of Wisconsin-Madison
+University of Houston                     University of Rochester                University of Wisconsin-Milwaukee
+University of Isfahan                     University of Salento                  University of Würzburg
+University of Jyväskylä                   University of Salzburg                 University of Wyoming
+University of L’Aquila                    University of San Francisco            Ural Federal University
+University of Lethbridge                  University of Santiago de Compostela   Ural Mathematical Center
+University of Liège                       University of Sciences and Arts in     V. A. Trapeznikov Institute of Control
+University of Lisbon                      Lebanon                                Sciences
+University of Liverpool                   University of Seville                  Valahia University of Targoviste
+University of Málaga                      University of South Africa             Vienna Center for Quantum Science
+University of Malta                       University of South Alabama            and Technology
+University of Maryland, College Park      University of South Carolina           Virginia Commonwealth University
+University of Massachusetts Amherst       University of Southern Denmark         Vrije Universiteit Amsterdam
+University of Messina                     University of St. Thomas, Minnesota    Wake Forest University
+University of Milan                       University of Strasbourg               Warsaw University of Technology
+University of Milano-Bicocca              University of Strathclyde              Washington and Lee University
+University of Minnesota                   University of Surrey                   Weizmann Institute of Science
+University of Monastir                    University of Technology of            William & Mary
+                                          Belfort-Montbéliard                    Yonsei University
+
+
+
+
+                                                           34
+
