@@ -55,8 +55,8 @@ LOCKED_AI_STATEMENT = (
     "In preparing this manuscript, the authors used AI tools "
     "(ChatGPT Pro, Codex, Claude and Gemini) for literature search, "
     "computation, checking and formal verification in Lean. "
-    "All proofs can be checked by hand, and the computations can be "
-    "reproduced from the accompanying verification package. "
+    "The benchmark, audit and verification computations can be reproduced "
+    "from the archived scripts and data. "
     "The authors take full responsibility for the content."
 )
 
@@ -102,8 +102,8 @@ def audit_sources():
     cited = set()
     for group in re.findall(r"\\cite[pt]?\*?(?:\[[^\]]*\])*\{([^}]+)\}", source):
         cited.update(key.strip() for key in group.split(","))
-    if len(keys) != 78 or len(set(keys)) != 78:
-        raise SystemExit("Expected exactly 78 unique external bibliography entries.")
+    if len(keys) != 83 or len(set(keys)) != 83:
+        raise SystemExit("Expected exactly 83 unique external bibliography entries.")
     if re.search(r"(?:Zhang,\s*Wenlin|Ma,\s*Haobo|Wenlin\s+Zhang|Haobo\s+Ma)", bibliography, re.I):
         raise SystemExit("Self-citation in the external bibliography.")
     identities = re.findall(r"(?mi)^\s*(?:doi|url)\s*=\s*\{([^}]+)\}", bibliography)
@@ -130,14 +130,17 @@ def audit_sources():
     if r"\label{tab:scorecard}" in source or r"\label{sec:infrastructure}" in source:
         raise SystemExit("Remove the introductory operational table and infrastructure subsection.")
     results = main_source.split(r"\label{sec:results}", 1)[1]
-    first_result = re.search(r"\\subsection\{[^}]+\}\s*\\label\{([^}]+)\}", results)
-    if not first_result or first_result.group(1) != "sec:benchmark":
-        raise SystemExit("The external benchmark must be Section 4.1.")
+    result_subsections = re.findall(
+        r"\\subsection\{[^}]+\}\s*\\label\{([^}]+)\}",
+        results.split(r"\section", 1)[0],
+    )
+    if result_subsections != ["sec:scholars", "sec:case", "sec:benchmark", "sec:ablation"]:
+        raise SystemExit("Section 4 must present outcomes, the trace, the benchmark and the ablations in that order.")
     if re.search(r"\\cite[pt]?", texts.get(ROOT / "paper/corpus-table.tex", "")):
         raise SystemExit("The collaborative inventory must use inline links, not bibliography citations.")
     labels = re.findall(r"\\label\{([^}]+)\}", source)
     for label in labels:
-        if not re.search(r"\\ref\{" + re.escape(label) + r"\}", main_source):
+        if rf"\ref{{{label}}}" not in main_source and rf"\hyperref[{label}]" not in main_source:
             raise SystemExit(f"Missing prose reference in main manuscript: {label}")
     boxes = source.count(r"\begin{protocol}")
     wrapped = len(re.findall(
@@ -159,7 +162,7 @@ def main():
     env["TZ"] = "UTC"
     env["FORCE_SOURCE_DATE"] = "1"
     env.setdefault("SOURCE_DATE_EPOCH", str(int(
-        datetime(2026, 11, 27, tzinfo=timezone.utc).timestamp())))
+        datetime(2026, 12, 29, tzinfo=timezone.utc).timestamp())))
     env["BIBINPUTS"] = str(ROOT / "paper") + os.pathsep + env.get("BIBINPUTS", "")
     latex = [executable("xelatex"), "-interaction=nonstopmode", "-halt-on-error",
              "-file-line-error", "-output-driver=xdvipdfmx -z 0",
@@ -180,12 +183,13 @@ def main():
         raise SystemExit("Resolve references before delivery; see tmp/pdfs/latex/main.log")
     aux = (BUILD / "main.aux").read_text()
     expected_numbers = {
-        "tab:position": "1", "tab:legend": "2", "tab:benchmark": "3",
-        "tab:ablation": "4", "tab:caught": "5", "tab:principles": "6",
-        "tab:ops": "7", "tab:repro": "8", "tab:corpus": "9",
-        "fig:model": "1", "fig:loop": "2", "fig:benchmark": "3", "fig:timeline": "4",
+        "tab:position": "1", "tab:legend": "2", "tab:caught": "3",
+        "tab:benchmark": "4", "tab:matched6": "5", "tab:ablation": "6",
+        "tab:principles": "7", "tab:ops": "8", "tab:repro": "9", "tab:corpus": "10",
+        "fig:model": "1", "fig:loop": "2", "fig:timeline": "3", "fig:benchmark": "4",
         "box:model": "1", "box:antiinflation": "2", "box:delegate": "3",
-        "sec:benchmark": "4.1",
+        "sec:scholars": "4.1", "sec:production": "4.1", "sec:case": "4.2",
+        "sec:benchmark": "4.3", "sec:ablation": "4.4",
     }
     for label, number in expected_numbers.items():
         if not re.search(r"\\newlabel\{" + re.escape(label) + r"\}\{\{" + re.escape(number) + r"\}", aux):
@@ -200,9 +204,12 @@ def main():
     if "—" in extracted:
         raise SystemExit("Remove em-dashes from rendered PDF text.")
     pages = extracted.split("\f")
-    if ("Keywords:" not in pages[0] or re.search(r"\b1\s+Introduction\b", pages[0])
-            or not re.search(r"\b1\s+Introduction\b", pages[1])):
-        raise SystemExit("Keep title, abstract and keywords on page 1; begin Introduction on page 2.")
+    if ("RESEARCH PROGRAMME" not in pages[0] or "Chloe Chew" in pages[0]
+            or "Keywords:" not in pages[1] or "Chloe Chew" not in pages[1]
+            or re.search(r"\b1\s+Introduction\b", pages[1])
+            or not re.search(r"\b1\s+Introduction\b", pages[2])
+            or not any("Institution directory" in page for page in pages[3:])):
+        raise SystemExit("Expected programme cover, title with byline and keywords, Introduction, then directory.")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(pdf, OUTPUT)
     count = re.search(r"(?m)^Pages:\s+(\d+)", info).group(1)

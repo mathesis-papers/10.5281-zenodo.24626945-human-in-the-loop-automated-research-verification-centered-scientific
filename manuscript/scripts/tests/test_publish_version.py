@@ -285,8 +285,18 @@ class PublishVersionTests(unittest.TestCase):
         self.assertEqual(envelope["paper"]["kind"], "methodology")
         self.assertEqual(envelope["paper"]["license"], "CC-BY-4.0")
         self.assertEqual(len(envelope["paper"]["authors"]), 16)
-        self.assertIn("Scientific discovery is defined by the ability", envelope["paper"]["abstract"])
-        self.assertEqual(source_name, "source-v1.zip")
+        self.assertTrue(envelope["paper"]["abstract"].startswith(
+            "Scientific discovery rests on recognizing the boundaries of existing knowledge"
+        ))
+        self.assertEqual(envelope["version"], 2)
+        self.assertEqual(envelope["previous_version"], 1)
+        self.assertEqual(envelope["paper"]["version_label"], "v1.2")
+        self.assertIn("directory of 700 institutions", envelope["paper"]["changelog"])
+        for filename in ("programme.tex", "institutions-cover.tex", "institutions.tex"):
+            self.assertIn("paper/" + filename, names)
+        self.assertEqual(pdf, (REPO_ROOT / "main.pdf").read_bytes())
+        self.assertEqual(pdf, (REPO_ROOT / "output/pdf/research-lifecycle.pdf").read_bytes())
+        self.assertEqual(source_name, "source-v2.zip")
         self.assertEqual(envelope["review"]["pdf_sha256"], hashlib.sha256(pdf).hexdigest())
         self.assertEqual(envelope["review"]["source_sha256"], hashlib.sha256(source).hexdigest())
 
@@ -315,11 +325,11 @@ class PublishVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             code = pv.main([str(REPO_ROOT), "--out-dir", tmp, "--dry-run"])
             self.assertEqual(code, 0)
-            receipt = json.loads((Path(tmp) / "publication-receipt-v1.json").read_text(encoding="utf-8"))
+            receipt = json.loads((Path(tmp) / "publication-receipt-v2.json").read_text(encoding="utf-8"))
             self.assertEqual(receipt["mode"], "dry-run")
             self.assertTrue((Path(tmp) / "paper.pdf").is_file())
-            self.assertTrue((Path(tmp) / "source-v1.zip").is_file())
-            self.assertTrue((Path(tmp) / "zenodo-metadata-v1.json").is_file())
+            self.assertTrue((Path(tmp) / "source-v2.zip").is_file())
+            self.assertTrue((Path(tmp) / "zenodo-metadata-v2.json").is_file())
 
     def test_cli_full_v1_recovery_and_v2_without_leaking_tokens(self):
         mock = MockTransport()

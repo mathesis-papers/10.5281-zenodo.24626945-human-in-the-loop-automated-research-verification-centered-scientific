@@ -9,3 +9,7 @@ Initial public methodology release (`24` A4 pages, SHA-256 `e3c392b39a07ec9d60c5
 - Added large-scale public admission-gate audit of 24,925 completed Lean 4 contributions (and 1,000 recent consecutive PRs) in `the-omega-institute/trureturing`.
 - Integrated 78 external references including 2026 scholarly discourse on scientific slop, proof indigestion, and peer-review obligation thresholds.
 - Standardized author affiliations (`ChronoAI Pte Ltd, Singapore`; Wenlin Zhang additionally `National University of Singapore, Singapore`, alphabetical order by surname) and AI usage statement.
+
+## v1.2
+
+This edition opens with the research programme and adds a [directory of 700 institutions](https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/human-in-the-loop-automated-research/files/pdf?version=2#page=30). Coauthors listed 18 affiliations on joint preprints. We exchanged correspondence with researchers at 330 more institutions and wrote to researchers at another 352. The directory reflects contact through 29 December 2026. The 28-page study dated 3 December remains unchanged. It includes the 20-preprint inventory, the six-domain comparison, the Lean proof audit and the analysis of 25,375 pull requests.
